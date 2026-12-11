@@ -1,0 +1,914 @@
+{
+  "investment-advisor-workspace/advisor-dashboard": {
+    "width": 790,
+    "height": 505,
+    "srcset": [
+      {
+        "w": 480,
+        "src": "/projects/investment-advisor-workspace/advisor-dashboard-480.webp"
+      },
+      {
+        "w": 790,
+        "src": "/projects/investment-advisor-workspace/advisor-dashboard-790.webp"
+      }
+    ]
+  },
+  "investment-advisor-workspace/advisor-benchmark-chart": {
+    "width": 372,
+    "height": 203,
+    "srcset": [
+      {
+        "w": 372,
+        "src": "/projects/investment-advisor-workspace/advisor-benchmark-chart-372.webp"
+      }
+    ]
+  },
+  "investment-advisor-workspace/advisor-dashboard-figures": {
+    "width": 742,
+    "height": 68,
+    "srcset": [
+      {
+        "w": 480,
+        "src": "/projects/investment-advisor-workspace/advisor-dashboard-figures-480.webp"
+      },
+      {
+        "w": 742,
+        "src": "/projects/investment-advisor-workspace/advisor-dashboard-figures-742.webp"
+      }
+    ]
+  },
+  "investment-advisor-workspace/advisor-dashboard-tables": {
+    "width": 742,
+    "height": 178,
+    "srcset": [
+      {
+        "w": 480,
+        "src": "/projects/investment-advisor-workspace/advisor-dashboard-tables-480.webp"
+      },
+      {
+        "w": 742,
+        "src": "/projects/investment-advisor-workspace/advisor-dashboard-tables-742.webp"
+      }
+    ]
+  },
+  "investment-advisor-workspace/advisor-navigation-map": {
+    "width": 1960,
+    "height": 1660,
+    "srcset": [
+      {
+        "w": 480,
+        "src": "/projects/investment-advisor-workspace/advisor-navigation-map-480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/projects/investment-advisor-workspace/advisor-navigation-map-960.webp"
+      },
+      {
+        "w": 1600,
+        "src": "/projects/investment-advisor-workspace/advisor-navigation-map-1600.webp"
+      },
+      {
+        "w": 1960,
+        "src": "/projects/investment-advisor-workspace/advisor-navigation-map-1960.webp"
+      }
+    ]
+  },
+  "investment-advisor-workspace/advisor-tablet-screens": {
+    "width": 2062,
+    "height": 3053,
+    "srcset": [
+      {
+        "w": 480,
+        "src": "/projects/investment-advisor-workspace/advisor-tablet-screens-480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/projects/investment-advisor-workspace/advisor-tablet-screens-960.webp"
+      },
+      {
+        "w": 1600,
+        "src": "/projects/investment-advisor-workspace/advisor-tablet-screens-1600.webp"
+      },
+      {
+        "w": 2062,
+        "src": "/projects/investment-advisor-workspace/advisor-tablet-screens-2062.webp"
+      }
+    ]
+  },
+  "retail-promotion-builder/promotion-configuration": {
+    "width": 1550,
+    "height": 1175,
+    "srcset": [
+      {
+        "w": 480,
+        "src": "/projects/retail-promotion-builder/promotion-configuration-480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/projects/retail-promotion-builder/promotion-configuration-960.webp"
+      },
+      {
+        "w": 1550,
+        "src": "/projects/retail-promotion-builder/promotion-configuration-1550.webp"
+      }
+    ]
+  },
+  "retail-promotion-builder/promotion-items-bulk": {
+    "width": 1540,
+    "height": 1190,
+    "srcset": [
+      {
+        "w": 480,
+        "src": "/projects/retail-promotion-builder/promotion-items-bulk-480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/projects/retail-promotion-builder/promotion-items-bulk-960.webp"
+      },
+      {
+        "w": 1540,
+        "src": "/projects/retail-promotion-builder/promotion-items-bulk-1540.webp"
+      }
+    ]
+  },
+  "retail-promotion-builder/promotion-items-options": {
+    "width": 920,
+    "height": 430,
+    "srcset": [
+      {
+        "w": 480,
+        "src": "/projects/retail-promotion-builder/promotion-items-options-480.webp"
+      },
+      {
+        "w": 920,
+        "src": "/projects/retail-promotion-builder/promotion-items-options-920.webp"
+      }
+    ]
+  },
+  "retail-promotion-builder/promotion-progress-configuration": {
+    "width": 1550,
+    "height": 130,
+    "srcset": [
+      {
+        "w": 480,
+        "src": "/projects/retail-promotion-builder/promotion-progress-configuration-480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/projects/retail-promotion-builder/promotion-progress-configuration-960.webp"
+      },
+      {
+        "w": 1550,
+        "src": "/projects/retail-promotion-builder/promotion-progress-configuration-1550.webp"
+      }
+    ]
+  },
+  "retail-promotion-builder/promotion-progress-items": {
+    "width": 1540,
+    "height": 130,
+    "srcset": [
+      {
+        "w": 480,
+        "src": "/projects/retail-promotion-builder/promotion-progress-items-480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/projects/retail-promotion-builder/promotion-progress-items-960.webp"
+      },
+      {
+        "w": 1540,
+        "src": "/projects/retail-promotion-builder/promotion-progress-items-1540.webp"
+      }
+    ]
+  },
+  "course-management-analytics/course-library": {
+    "width": 1560,
+    "height": 1120,
+    "srcset": [
+      {
+        "w": 480,
+        "src": "/projects/course-management-analytics/course-library-480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/projects/course-management-analytics/course-library-960.webp"
+      },
+      {
+        "w": 1560,
+        "src": "/projects/course-management-analytics/course-library-1560.webp"
+      }
+    ]
+  },
+  "course-management-analytics/course-lesson-player": {
+    "width": 1390,
+    "height": 1070,
+    "srcset": [
+      {
+        "w": 480,
+        "src": "/projects/course-management-analytics/course-lesson-player-480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/projects/course-management-analytics/course-lesson-player-960.webp"
+      },
+      {
+        "w": 1390,
+        "src": "/projects/course-management-analytics/course-lesson-player-1390.webp"
+      }
+    ]
+  },
+  "course-management-analytics/course-lesson-outline": {
+    "width": 470,
+    "height": 525,
+    "srcset": [
+      {
+        "w": 470,
+        "src": "/projects/course-management-analytics/course-lesson-outline-470.webp"
+      }
+    ]
+  },
+  "course-management-analytics/course-learners": {
+    "width": 1355,
+    "height": 1030,
+    "srcset": [
+      {
+        "w": 480,
+        "src": "/projects/course-management-analytics/course-learners-480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/projects/course-management-analytics/course-learners-960.webp"
+      },
+      {
+        "w": 1355,
+        "src": "/projects/course-management-analytics/course-learners-1355.webp"
+      }
+    ]
+  },
+  "saree-storefront/saree-desktop-hero": {
+    "width": 1985,
+    "height": 1140,
+    "srcset": [
+      {
+        "w": 480,
+        "src": "/projects/saree-storefront/saree-desktop-hero-480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/projects/saree-storefront/saree-desktop-hero-960.webp"
+      },
+      {
+        "w": 1600,
+        "src": "/projects/saree-storefront/saree-desktop-hero-1600.webp"
+      },
+      {
+        "w": 1985,
+        "src": "/projects/saree-storefront/saree-desktop-hero-1985.webp"
+      }
+    ]
+  },
+  "saree-storefront/saree-category-strip": {
+    "width": 1985,
+    "height": 530,
+    "srcset": [
+      {
+        "w": 480,
+        "src": "/projects/saree-storefront/saree-category-strip-480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/projects/saree-storefront/saree-category-strip-960.webp"
+      },
+      {
+        "w": 1600,
+        "src": "/projects/saree-storefront/saree-category-strip-1600.webp"
+      },
+      {
+        "w": 1985,
+        "src": "/projects/saree-storefront/saree-category-strip-1985.webp"
+      }
+    ]
+  },
+  "saree-storefront/saree-mobile-new-arrivals": {
+    "width": 540,
+    "height": 1140,
+    "srcset": [
+      {
+        "w": 480,
+        "src": "/projects/saree-storefront/saree-mobile-new-arrivals-480.webp"
+      },
+      {
+        "w": 540,
+        "src": "/projects/saree-storefront/saree-mobile-new-arrivals-540.webp"
+      }
+    ]
+  },
+  "employee-self-service/ess-dashboard": {
+    "width": 1355,
+    "height": 1040,
+    "srcset": [
+      {
+        "w": 480,
+        "src": "/projects/employee-self-service/ess-dashboard-480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/projects/employee-self-service/ess-dashboard-960.webp"
+      },
+      {
+        "w": 1355,
+        "src": "/projects/employee-self-service/ess-dashboard-1355.webp"
+      }
+    ]
+  },
+  "employee-self-service/ess-leave-details": {
+    "width": 1384,
+    "height": 1090,
+    "srcset": [
+      {
+        "w": 480,
+        "src": "/projects/employee-self-service/ess-leave-details-480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/projects/employee-self-service/ess-leave-details-960.webp"
+      },
+      {
+        "w": 1384,
+        "src": "/projects/employee-self-service/ess-leave-details-1384.webp"
+      }
+    ]
+  },
+  "quest-stock-research/quest-company-summary": {
+    "width": 1200,
+    "height": 835,
+    "srcset": [
+      {
+        "w": 480,
+        "src": "/projects/quest-stock-research/quest-company-summary-480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/projects/quest-stock-research/quest-company-summary-960.webp"
+      },
+      {
+        "w": 1200,
+        "src": "/projects/quest-stock-research/quest-company-summary-1200.webp"
+      }
+    ]
+  },
+  "quest-stock-research/quest-company-compare": {
+    "width": 2082,
+    "height": 1585,
+    "srcset": [
+      {
+        "w": 480,
+        "src": "/projects/quest-stock-research/quest-company-compare-480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/projects/quest-stock-research/quest-company-compare-960.webp"
+      },
+      {
+        "w": 1600,
+        "src": "/projects/quest-stock-research/quest-company-compare-1600.webp"
+      },
+      {
+        "w": 2082,
+        "src": "/projects/quest-stock-research/quest-company-compare-2082.webp"
+      }
+    ]
+  },
+  "engagement-letter-workspace/letters-dashboard": {
+    "width": 1355,
+    "height": 1040,
+    "srcset": [
+      {
+        "w": 480,
+        "src": "/projects/engagement-letter-workspace/letters-dashboard-480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/projects/engagement-letter-workspace/letters-dashboard-960.webp"
+      },
+      {
+        "w": 1355,
+        "src": "/projects/engagement-letter-workspace/letters-dashboard-1355.webp"
+      }
+    ]
+  },
+  "engagement-letter-workspace/letters-manage-client": {
+    "width": 1375,
+    "height": 1045,
+    "srcset": [
+      {
+        "w": 480,
+        "src": "/projects/engagement-letter-workspace/letters-manage-client-480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/projects/engagement-letter-workspace/letters-manage-client-960.webp"
+      },
+      {
+        "w": 1375,
+        "src": "/projects/engagement-letter-workspace/letters-manage-client-1375.webp"
+      }
+    ]
+  },
+  "emc-main-website/emc-home-desktop-phone": {
+    "width": 2336,
+    "height": 1752,
+    "srcset": [
+      {
+        "w": 480,
+        "src": "/projects/emc-main-website/emc-home-desktop-phone-480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/projects/emc-main-website/emc-home-desktop-phone-960.webp"
+      },
+      {
+        "w": 1600,
+        "src": "/projects/emc-main-website/emc-home-desktop-phone-1600.webp"
+      },
+      {
+        "w": 2336,
+        "src": "/projects/emc-main-website/emc-home-desktop-phone-2336.webp"
+      }
+    ]
+  },
+  "emc-main-website/emc-home-phone": {
+    "width": 433,
+    "height": 875,
+    "srcset": [
+      {
+        "w": 433,
+        "src": "/projects/emc-main-website/emc-home-phone-433.webp"
+      }
+    ]
+  },
+  "emc-learner-reviews/emc-reviews-desktop-phone": {
+    "width": 2336,
+    "height": 1752,
+    "srcset": [
+      {
+        "w": 480,
+        "src": "/projects/emc-learner-reviews/emc-reviews-desktop-phone-480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/projects/emc-learner-reviews/emc-reviews-desktop-phone-960.webp"
+      },
+      {
+        "w": 1600,
+        "src": "/projects/emc-learner-reviews/emc-reviews-desktop-phone-1600.webp"
+      },
+      {
+        "w": 2336,
+        "src": "/projects/emc-learner-reviews/emc-reviews-desktop-phone-2336.webp"
+      }
+    ]
+  },
+  "emc-learner-reviews/emc-reviews-actions": {
+    "width": 600,
+    "height": 160,
+    "srcset": [
+      {
+        "w": 480,
+        "src": "/projects/emc-learner-reviews/emc-reviews-actions-480.webp"
+      },
+      {
+        "w": 600,
+        "src": "/projects/emc-learner-reviews/emc-reviews-actions-600.webp"
+      }
+    ]
+  },
+  "emc-learner-reviews/emc-reviews-phone": {
+    "width": 433,
+    "height": 875,
+    "srcset": [
+      {
+        "w": 433,
+        "src": "/projects/emc-learner-reviews/emc-reviews-phone-433.webp"
+      }
+    ]
+  },
+  "lecture-head-waitlist/lecturehead-hero-dashboard": {
+    "width": 2160,
+    "height": 1980,
+    "srcset": [
+      {
+        "w": 480,
+        "src": "/projects/lecture-head-waitlist/lecturehead-hero-dashboard-480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/projects/lecture-head-waitlist/lecturehead-hero-dashboard-960.webp"
+      },
+      {
+        "w": 1600,
+        "src": "/projects/lecture-head-waitlist/lecturehead-hero-dashboard-1600.webp"
+      },
+      {
+        "w": 2160,
+        "src": "/projects/lecture-head-waitlist/lecturehead-hero-dashboard-2160.webp"
+      }
+    ]
+  },
+  "agnel-john-landing/agnel-hero": {
+    "width": 2303,
+    "height": 1170,
+    "srcset": [
+      {
+        "w": 480,
+        "src": "/projects/agnel-john-landing/agnel-hero-480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/projects/agnel-john-landing/agnel-hero-960.webp"
+      },
+      {
+        "w": 1600,
+        "src": "/projects/agnel-john-landing/agnel-hero-1600.webp"
+      },
+      {
+        "w": 2303,
+        "src": "/projects/agnel-john-landing/agnel-hero-2303.webp"
+      }
+    ]
+  },
+  "emc-earlier-landing-review/emc-earlier-homepage": {
+    "width": 2400,
+    "height": 2504,
+    "srcset": [
+      {
+        "w": 480,
+        "src": "/projects/emc-earlier-landing-review/emc-earlier-homepage-480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/projects/emc-earlier-landing-review/emc-earlier-homepage-960.webp"
+      },
+      {
+        "w": 1600,
+        "src": "/projects/emc-earlier-landing-review/emc-earlier-homepage-1600.webp"
+      },
+      {
+        "w": 2400,
+        "src": "/projects/emc-earlier-landing-review/emc-earlier-homepage-2400.webp"
+      }
+    ]
+  },
+  "emc-earlier-landing-review/emc-earlier-laptop": {
+    "width": 2400,
+    "height": 2640,
+    "srcset": [
+      {
+        "w": 480,
+        "src": "/projects/emc-earlier-landing-review/emc-earlier-laptop-480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/projects/emc-earlier-landing-review/emc-earlier-laptop-960.webp"
+      },
+      {
+        "w": 1600,
+        "src": "/projects/emc-earlier-landing-review/emc-earlier-laptop-1600.webp"
+      },
+      {
+        "w": 2400,
+        "src": "/projects/emc-earlier-landing-review/emc-earlier-laptop-2400.webp"
+      }
+    ]
+  },
+  "stupidpreneur-motion-concept/stupidpreneur-hero": {
+    "width": 2400,
+    "height": 1063,
+    "srcset": [
+      {
+        "w": 480,
+        "src": "/projects/stupidpreneur-motion-concept/stupidpreneur-hero-480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/projects/stupidpreneur-motion-concept/stupidpreneur-hero-960.webp"
+      },
+      {
+        "w": 1600,
+        "src": "/projects/stupidpreneur-motion-concept/stupidpreneur-hero-1600.webp"
+      },
+      {
+        "w": 2400,
+        "src": "/projects/stupidpreneur-motion-concept/stupidpreneur-hero-2400.webp"
+      }
+    ]
+  },
+  "stupidpreneur-motion-concept/stupidpreneur-laptop": {
+    "width": 2400,
+    "height": 1680,
+    "srcset": [
+      {
+        "w": 480,
+        "src": "/projects/stupidpreneur-motion-concept/stupidpreneur-laptop-480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/projects/stupidpreneur-motion-concept/stupidpreneur-laptop-960.webp"
+      },
+      {
+        "w": 1600,
+        "src": "/projects/stupidpreneur-motion-concept/stupidpreneur-laptop-1600.webp"
+      },
+      {
+        "w": 2400,
+        "src": "/projects/stupidpreneur-motion-concept/stupidpreneur-laptop-2400.webp"
+      }
+    ]
+  },
+  "changepond-team-page/changepond-hero-about": {
+    "width": 2400,
+    "height": 1638,
+    "srcset": [
+      {
+        "w": 480,
+        "src": "/projects/changepond-team-page/changepond-hero-about-480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/projects/changepond-team-page/changepond-hero-about-960.webp"
+      },
+      {
+        "w": 1600,
+        "src": "/projects/changepond-team-page/changepond-hero-about-1600.webp"
+      },
+      {
+        "w": 2400,
+        "src": "/projects/changepond-team-page/changepond-hero-about-2400.webp"
+      }
+    ]
+  },
+  "thanima-kitchen/thanima-hero-menu": {
+    "width": 1920,
+    "height": 1850,
+    "srcset": [
+      {
+        "w": 480,
+        "src": "/projects/thanima-kitchen/thanima-hero-menu-480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/projects/thanima-kitchen/thanima-hero-menu-960.webp"
+      },
+      {
+        "w": 1600,
+        "src": "/projects/thanima-kitchen/thanima-hero-menu-1600.webp"
+      },
+      {
+        "w": 1920,
+        "src": "/projects/thanima-kitchen/thanima-hero-menu-1920.webp"
+      }
+    ]
+  },
+  "hiscox-ux-analysis/hiscox-cover": {
+    "width": 1440,
+    "height": 840,
+    "srcset": [
+      {
+        "w": 480,
+        "src": "/projects/hiscox-ux-analysis/hiscox-cover-480.webp"
+      },
+      {
+        "w": 960,
+        "src": "/projects/hiscox-ux-analysis/hiscox-cover-960.webp"
+      },
+      {
+        "w": 1440,
+        "src": "/projects/hiscox-ux-analysis/hiscox-cover-1440.webp"
+      }
+    ]
+  },
+  "investment-advisor-workspace/thumb": {
+    "width": 1200,
+    "height": 750,
+    "srcset": [
+      {
+        "w": 640,
+        "src": "/projects/investment-advisor-workspace/thumb-640.webp"
+      },
+      {
+        "w": 1200,
+        "src": "/projects/investment-advisor-workspace/thumb-1200.webp"
+      }
+    ]
+  },
+  "retail-promotion-builder/thumb": {
+    "width": 1200,
+    "height": 750,
+    "srcset": [
+      {
+        "w": 640,
+        "src": "/projects/retail-promotion-builder/thumb-640.webp"
+      },
+      {
+        "w": 1200,
+        "src": "/projects/retail-promotion-builder/thumb-1200.webp"
+      }
+    ]
+  },
+  "emc-learner-reviews/thumb": {
+    "width": 1200,
+    "height": 750,
+    "srcset": [
+      {
+        "w": 640,
+        "src": "/projects/emc-learner-reviews/thumb-640.webp"
+      },
+      {
+        "w": 1200,
+        "src": "/projects/emc-learner-reviews/thumb-1200.webp"
+      }
+    ]
+  },
+  "saree-storefront/thumb": {
+    "width": 1200,
+    "height": 750,
+    "srcset": [
+      {
+        "w": 640,
+        "src": "/projects/saree-storefront/thumb-640.webp"
+      },
+      {
+        "w": 1200,
+        "src": "/projects/saree-storefront/thumb-1200.webp"
+      }
+    ]
+  },
+  "employee-self-service/thumb": {
+    "width": 1200,
+    "height": 750,
+    "srcset": [
+      {
+        "w": 640,
+        "src": "/projects/employee-self-service/thumb-640.webp"
+      },
+      {
+        "w": 1200,
+        "src": "/projects/employee-self-service/thumb-1200.webp"
+      }
+    ]
+  },
+  "course-management-analytics/thumb": {
+    "width": 1200,
+    "height": 750,
+    "srcset": [
+      {
+        "w": 640,
+        "src": "/projects/course-management-analytics/thumb-640.webp"
+      },
+      {
+        "w": 1200,
+        "src": "/projects/course-management-analytics/thumb-1200.webp"
+      }
+    ]
+  },
+  "quest-stock-research/thumb": {
+    "width": 1200,
+    "height": 750,
+    "srcset": [
+      {
+        "w": 640,
+        "src": "/projects/quest-stock-research/thumb-640.webp"
+      },
+      {
+        "w": 1200,
+        "src": "/projects/quest-stock-research/thumb-1200.webp"
+      }
+    ]
+  },
+  "engagement-letter-workspace/thumb": {
+    "width": 1200,
+    "height": 750,
+    "srcset": [
+      {
+        "w": 640,
+        "src": "/projects/engagement-letter-workspace/thumb-640.webp"
+      },
+      {
+        "w": 1200,
+        "src": "/projects/engagement-letter-workspace/thumb-1200.webp"
+      }
+    ]
+  },
+  "emc-main-website/thumb": {
+    "width": 1200,
+    "height": 750,
+    "srcset": [
+      {
+        "w": 640,
+        "src": "/projects/emc-main-website/thumb-640.webp"
+      },
+      {
+        "w": 1200,
+        "src": "/projects/emc-main-website/thumb-1200.webp"
+      }
+    ]
+  },
+  "lecture-head-waitlist/thumb": {
+    "width": 1200,
+    "height": 750,
+    "srcset": [
+      {
+        "w": 640,
+        "src": "/projects/lecture-head-waitlist/thumb-640.webp"
+      },
+      {
+        "w": 1200,
+        "src": "/projects/lecture-head-waitlist/thumb-1200.webp"
+      }
+    ]
+  },
+  "agnel-john-landing/thumb": {
+    "width": 1200,
+    "height": 750,
+    "srcset": [
+      {
+        "w": 640,
+        "src": "/projects/agnel-john-landing/thumb-640.webp"
+      },
+      {
+        "w": 1200,
+        "src": "/projects/agnel-john-landing/thumb-1200.webp"
+      }
+    ]
+  },
+  "emc-earlier-landing-review/thumb": {
+    "width": 1200,
+    "height": 750,
+    "srcset": [
+      {
+        "w": 640,
+        "src": "/projects/emc-earlier-landing-review/thumb-640.webp"
+      },
+      {
+        "w": 1200,
+        "src": "/projects/emc-earlier-landing-review/thumb-1200.webp"
+      }
+    ]
+  },
+  "stupidpreneur-motion-concept/thumb": {
+    "width": 1200,
+    "height": 750,
+    "srcset": [
+      {
+        "w": 640,
+        "src": "/projects/stupidpreneur-motion-concept/thumb-640.webp"
+      },
+      {
+        "w": 1200,
+        "src": "/projects/stupidpreneur-motion-concept/thumb-1200.webp"
+      }
+    ]
+  },
+  "changepond-team-page/thumb": {
+    "width": 1200,
+    "height": 750,
+    "srcset": [
+      {
+        "w": 640,
+        "src": "/projects/changepond-team-page/thumb-640.webp"
+      },
+      {
+        "w": 1200,
+        "src": "/projects/changepond-team-page/thumb-1200.webp"
+      }
+    ]
+  },
+  "thanima-kitchen/thumb": {
+    "width": 1200,
+    "height": 750,
+    "srcset": [
+      {
+        "w": 640,
+        "src": "/projects/thanima-kitchen/thumb-640.webp"
+      },
+      {
+        "w": 1200,
+        "src": "/projects/thanima-kitchen/thumb-1200.webp"
+      }
+    ]
+  },
+  "hiscox-ux-analysis/thumb": {
+    "width": 1200,
+    "height": 750,
+    "srcset": [
+      {
+        "w": 640,
+        "src": "/projects/hiscox-ux-analysis/thumb-640.webp"
+      },
+      {
+        "w": 1200,
+        "src": "/projects/hiscox-ux-analysis/thumb-1200.webp"
+      }
+    ]
+  }
+}
