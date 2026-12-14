@@ -82,23 +82,47 @@ export function Nav() {
     return () => document.removeEventListener('keydown', onKey);
   }, [open]);
 
+  // The progress bar: its own property, on its own element (one set on <html>
+  // restyles the whole page), with the scroll range measured on resize only.
+  const bar = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const onScroll = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      document.documentElement.style.setProperty('--progress', String(max > 0 ? window.scrollY / max : 0));
-      // Without the 3D stage there is no door to walk through, so use scroll instead.
-      if (document.documentElement.classList.contains('no-webgl'))
-        document.documentElement.toggleAttribute('data-inside', home && window.scrollY > window.innerHeight * 0.6);
+    const root = document.documentElement;
+    let max = 0;
+    let shown = -1;
+    const measure = () => {
+      max = root.scrollHeight - window.innerHeight;
+      onScroll();
     };
-    onScroll();
+    const onScroll = () => {
+      const y = window.scrollY;
+      const p = Math.round((max > 0 ? y / max : 0) * 1000);
+      if (p !== shown) {
+        shown = p;
+        bar.current?.style.setProperty('--progress', String(p / 1000));
+      }
+      // Without the 3D stage there is no door to walk through, so use scroll instead.
+      if (root.classList.contains('no-webgl')) {
+        const inside = home && y > window.innerHeight * 0.6;
+        if (inside !== root.hasAttribute('data-inside')) root.toggleAttribute('data-inside', inside);
+      }
+    };
+    const ro = new ResizeObserver(measure);
+    ro.observe(document.body);
+    measure();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    // A phone's URL bar changes the window, not the page (heights are in svh).
+    window.addEventListener('resize', measure, { passive: true });
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', measure);
+    };
   }, [home]);
 
   return (
     <>
       <header className="nav">
-        <div className="nav__progress" aria-hidden="true" />
+        <div className="nav__progress" ref={bar} aria-hidden="true" />
         <Link to="/" className="nav__brand" onClick={home ? link('home') : undefined} aria-label={`${SITE.name}, home`}>
           <Mark />
           <span>{SITE.name}</span>
@@ -192,15 +216,29 @@ export function Cursor() {
     let cx = x;
     let cy = y;
     let raf = 0;
+    // Runs only while the dot is catching up with the pointer, then sleeps.
     const tick = () => {
       cx += (x - cx) * 0.28;
       cy += (y - cy) * 0.28;
-      el.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
-      raf = requestAnimationFrame(tick);
+      el.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0)`;
+      // The cards' parallax, set on the cards themselves (not <html>, which
+      // would restyle the whole page) and once a frame at most.
+      // Only from a real pointer position; a card that mounted since gets it too.
+      if (moved) {
+        const px = ((x / window.innerWidth) * 2 - 1).toFixed(3);
+        const py = ((y / window.innerHeight) * 2 - 1).toFixed(3);
+        for (const c of document.querySelectorAll<HTMLElement>('.card')) {
+          if (c.style.getPropertyValue('--px') !== px) c.style.setProperty('--px', px);
+          if (c.style.getPropertyValue('--py') !== py) c.style.setProperty('--py', py);
+        }
+      }
+      raf = Math.abs(x - cx) + Math.abs(y - cy) > 0.3 ? requestAnimationFrame(tick) : 0;
     };
+    let moved = false;
     const move = (e: PointerEvent) => {
       x = e.clientX;
       y = e.clientY;
+      moved = true;
       el.classList.add('is-visible');
       const t = e.target as HTMLElement;
       const labelled = t.closest<HTMLElement>('[data-cursor]');
@@ -212,19 +250,26 @@ export function Cursor() {
         el.dataset.state = 'label';
         label.current!.textContent = 'Say hi';
       } else el.dataset.state = link ? 'link' : '';
-      document.documentElement.style.setProperty('--px', ((x / window.innerWidth) * 2 - 1).toFixed(3));
-      document.documentElement.style.setProperty('--py', ((y / window.innerHeight) * 2 - 1).toFixed(3));
+      if (!raf) raf = requestAnimationFrame(tick);
     };
     const down = () => el.classList.add('is-down');
     const up = () => el.classList.remove('is-down');
     const leave = () => el.classList.remove('is-visible');
     window.addEventListener('pointermove', move, { passive: true });
+    // New page content (a route, a tab's panel): one tick gives its cards the
+    // current parallax, which they no longer inherit from <html>.
+    const mo = new MutationObserver(() => {
+      if (moved && !raf) raf = requestAnimationFrame(tick);
+    });
+    const main = document.getElementById('main');
+    if (main) mo.observe(main, { childList: true, subtree: true });
     window.addEventListener('pointerdown', down);
     window.addEventListener('pointerup', up);
     document.documentElement.addEventListener('pointerleave', leave);
     raf = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(raf);
+      mo.disconnect();
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerdown', down);
       window.removeEventListener('pointerup', up);
@@ -291,30 +336,41 @@ function SoundToggle() {
   );
 }
 
-export function Preloader({ progress, onDone }: { progress: number; onDone: () => void }) {
+export function Preloader({ progress, onOpen, onDone }: { progress: number; onOpen: () => void; onDone: () => void }) {
   const [shown, setShown] = useState(0);
   const [leaving, setLeaving] = useState(false);
   const [ask, setAsk] = useState(false);
   const target = useRef(progress);
   const done = useRef(onDone);
+  const opened = useRef(onOpen);
   useEffect(() => {
     target.current = progress;
     done.current = onDone;
+    opened.current = onOpen;
   });
 
   useEffect(() => {
     const start = performance.now();
+    let last = start;
     let value = 0;
     let raf = 0;
     let finished = false;
+    let shownRef = 0;
     const tick = (now: number) => {
       const elapsed = Math.max(0, now - start);
+      // Eased by time, not by frame: slow loading frames must not slow the count.
+      const dt = Math.min(0.1, Math.max(0, now - last) / 1000);
+      last = now;
       // Never faster than ~1.3 s, never stuck: after 9 s it finishes anyway.
       const cap = Math.min(1, elapsed / 1300);
       const goal = elapsed > 9000 ? 1 : Math.min(target.current, cap);
-      value += (goal - value) * 0.09 + (goal > value ? 0.002 : 0);
+      value += (goal - value) * (1 - Math.exp(-dt * 6)) + (goal > value ? dt * 0.12 : 0);
       value = Math.min(value, goal);
-      setShown(value);
+      // Re-render only when the shown percentage changes.
+      if (Math.round(value * 100) !== Math.round(shownRef * 100)) {
+        shownRef = value;
+        setShown(value);
+      }
       if (value >= 0.999 && !finished) {
         finished = true;
         setShown(1);
@@ -333,6 +389,8 @@ export function Preloader({ progress, onDone }: { progress: number; onDone: () =
     setTimeout(() => {
       setLeaving(true);
       sound.play('whoosh', { level: 0.7 });
+      // The page unlocks and starts its entrance as the doors part, not after.
+      opened.current();
     }, 180);
     setTimeout(() => done.current(), 1250);
   }

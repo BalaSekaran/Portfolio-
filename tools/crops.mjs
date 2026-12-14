@@ -3,6 +3,7 @@
 // public/og/, and an image manifest to src/data/images.json.
 // Usage: node tools/crops.mjs <rawDir>
 import sharp from 'sharp';
+import { FEATURED } from '../src/stage/plan.ts';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -115,17 +116,17 @@ for (const [slug, file, name, left, top, width, height, note] of SPEC) {
   log.push(`| ${slug} | ${file} | ${note} | public/projects/${slug}/${name}-*.webp | ${w}×${h} |`);
 }
 
-// Thumbnails (16:10) and social previews (1200×630)
+// Screen faces for the featured work in the pavilion (16:10, 1200 wide: the
+// stage loads /projects/<slug>/thumb-1200.webp) and social previews (1200×630)
 fs.mkdirSync(path.join(pub, 'og'), { recursive: true });
 for (const [slug, [name, pos]] of Object.entries(THUMBS)) {
   const entry = manifest[`${slug}/${name}`];
   const big = path.join(pub, entry.srcset[entry.srcset.length - 1].src);
   const position = pos === 'top' ? 'top' : 'centre';
   const dir = path.join(pub, 'projects', slug);
-  for (const tw of [640, 1200]) {
-    await sharp(big).resize({ width: tw, height: Math.round(tw * 0.625), fit: 'cover', position }).webp({ quality: 80 }).toFile(path.join(dir, `thumb-${tw}.webp`));
+  if (FEATURED.includes(slug)) {
+    await sharp(big).resize({ width: 1200, height: 750, fit: 'cover', position }).webp({ quality: 80 }).toFile(path.join(dir, 'thumb-1200.webp'));
   }
-  manifest[`${slug}/thumb`] = { width: 1200, height: 750, srcset: [640, 1200].map((tw) => ({ w: tw, src: `/projects/${slug}/thumb-${tw}.webp` })) };
   await sharp(big).resize({ width: 1200, height: 630, fit: 'cover', position }).jpeg({ quality: 82 }).toFile(path.join(pub, 'og', `${slug}.jpg`));
 }
 

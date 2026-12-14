@@ -128,7 +128,7 @@ void main() {
 
 /** A mirror-wet floor in front of the entrance. `scale` is the reflection's resolution. */
 export function makeWetGround(scale: number) {
-  const size = () => [Math.round(window.innerWidth * Math.min(window.devicePixelRatio, 1.75) * scale), Math.round(window.innerHeight * Math.min(window.devicePixelRatio, 1.75) * scale)];
+  const size = () => [Math.round(window.innerWidth * Math.min(window.devicePixelRatio, 1.5) * scale), Math.round(window.innerHeight * Math.min(window.devicePixelRatio, 1.5) * scale)];
   const [w, h] = size();
   const ground = new Reflector(new THREE.PlaneGeometry(170, 96), {
     shader: WET,
@@ -136,6 +136,9 @@ export function makeWetGround(scale: number) {
     textureWidth: w,
     textureHeight: h,
     clipBias: 0.003,
+    // The reflection is rippled and blended: antialiasing it is never seen,
+    // and a 4x multisampled half-float target costs an integrated GPU dearly.
+    multisample: 0,
   });
   const material = ground.material as THREE.ShaderMaterial;
   material.transparent = true;

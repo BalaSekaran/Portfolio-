@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { getLenis, onFrame } from '../motion/engine';
+import { isReady, onReady } from './bridge';
 import { Nib } from './Nib';
 import { Bala } from './Bala';
 import { sound } from '../lib/sound';
@@ -85,6 +87,9 @@ void main() {
   c = mix(c, storm, uWeather);
   c += vec3(1.0, 0.96, 0.9) * (pow(sunward, 7.0) * 0.12 + pow(sunward, 60.0) * 0.28) * (1.0 - uDark) * (1.0 - uWeather);
 
+  float dusk = smoothstep(0.3, 0.75, uDark);
+  float amount = mix(mix(0.5, 0.9, dusk), 0.96, uWeather) * (1.0 - smoothstep(0.86, 0.99, uDark));
+  if (amount > 0.001) {
   vec2 uv = d.xz / (d.y + 0.14);
   vec3 drift = vec3(uv * 0.9 + vec2(uTime * 0.006, uTime * 0.002), uTime * 0.01);
   float n = fbm(drift);
@@ -95,7 +100,6 @@ void main() {
   float lit = clamp(0.55 + (n - toward) * 3.2, 0.0, 1.0);
   float edge = mix(0.38, 0.33, uWeather);
   float cloud = smoothstep(edge, edge + mix(0.42, 0.3, uWeather), n) * smoothstep(0.0, 0.14, d.y);
-  float dusk = smoothstep(0.3, 0.75, uDark);
   vec3 cloudCol = mix(vec3(1.0), vec3(0.62, 0.66, 0.73), dusk);
   // Streaky slate cloud with silver edges where the light catches.
   vec3 heavy = mix(vec3(0.11, 0.145, 0.2), vec3(0.4, 0.46, 0.54), lit);
@@ -104,8 +108,8 @@ void main() {
   // Heavier overhead: the deck darkens as it climbs away from the horizon.
   heavy *= mix(1.0, 0.62, smoothstep(0.12, 0.42, d.y));
   cloudCol = mix(cloudCol, heavy, uWeather);
-  float amount = mix(mix(0.5, 0.9, dusk), 0.96, uWeather) * (1.0 - smoothstep(0.86, 0.99, uDark));
   c = mix(c, cloudCol, cloud * amount);
+  }
   float star = step(0.9972, hash(floor(d * 420.0))) * smoothstep(0.8, 1.0, uDark) * smoothstep(0.04, 0.3, d.y);
   c += star * 0.85;
   gl_FragColor = vec4(c, 1.0);
@@ -121,6 +125,10 @@ const LINES: Record<string, string> = {
   'Selected work · More': 'Eleven more projects here.',
   Contact: "That's the tour. Say hi to Bala!",
 };
+
+// Text inside these does not move with the scroll (sticky or fixed), so the
+// bubble reads where it is live instead of from the page-space cache.
+const LIVE_OBSTACLES = '.expertise__stage, .nav, .study-bar';
 
 // Page text the speech bubble should stay off.
 const OBSTACLES = [
@@ -174,7 +182,7 @@ export class Stage {
   private camera = new THREE.PerspectiveCamera(45, 1, 0.1, 900);
   private clock = new THREE.Clock();
   private anchors: Anchor[] = [];
-  private raf = 0;
+  private stopFrames = () => {};
   private active = true;
   private reduced: boolean;
   private pointer = new THREE.Vector2();
@@ -182,6 +190,19 @@ export class Stage {
   private cur: { z: number; dark: number; look: number; first: boolean } = { z: CAM.hero, dark: DARK.hero, look: 0, first: true };
   private tone = '';
   private section = '';
+  private hud: { way: HTMLElement | null; metres: Element | null; place: Element | null; walked: number; m: number } = {
+    way: null,
+    metres: null,
+    place: null,
+    walked: -1,
+    m: -1,
+  };
+  /** Scroll and viewport, kept from their events: never read in the frame. */
+  private scrollY = window.scrollY;
+  private vw = window.innerWidth;
+  private vh = window.innerHeight;
+  private bubbleW = 0;
+  private bubbleH = 0;
   private sky!: THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial>;
   private fog = new THREE.Fog(0xffffff, 25, 160);
   private hemi = new THREE.HemisphereLight(0xffffff, 0x8a8d94, 1.5);
@@ -220,6 +241,12 @@ export class Stage {
   private ray = new THREE.Raycaster();
   private rawPointer = new THREE.Vector2(9, 9);
   private nibHover = false;
+  /** Scratch vector for the frame's projections (no allocation per frame). */
+  private tmp = new THREE.Vector3();
+  private rayDirty = true;
+  private rayZ = 0;
+  private onBala = false;
+  private onNib = false;
   private inside = false;
   private frameAvg = 1 / 60;
   private tuneAt = 3;
@@ -244,8 +271,15 @@ export class Stage {
   private nibPan = 0;
   private nibDist = 11;
   private arch = 0;
-  private obstacles: DOMRect[] = [];
-  private obstaclesAt = -1;
+  /** Page text the bubble avoids, in page coordinates (see refresh). */
+  private obstaclesPage: { left: number; right: number; top: number; bottom: number }[] = [];
+  private obstacles: { left: number; right: number; top: number; bottom: number }[] = [];
+  private liveRects: { left: number; right: number; top: number; bottom: number }[] = [];
+  private liveAt = -1;
+  /** A loading screen hides the canvas while it warms up (false: the visitor is already in). */
+  private covered = !isReady();
+  private offCover: () => void = () => {};
+  private rayTick = 0;
   private spot = 0;
   private bubble: HTMLElement | null = null;
   private bubbleUntil = 0;
@@ -254,7 +288,11 @@ export class Stage {
   private embers!: THREE.Points;
   private portalGlow!: THREE.Sprite;
   private manager = new THREE.LoadingManager();
-  private progress = { core: 0, fonts: 0, files: 0 };
+  private progress = { core: 0, fonts: 0, files: 0, warm: 0 };
+  private filesIn = false;
+  private fontsIn = false;
+  /** 0 not yet, 1 compiling (nothing is drawn meanwhile), 2 done. */
+  private warmState = 0;
   private disposed = false;
   private ro = new ResizeObserver(() => this.refresh());
 
@@ -266,7 +304,7 @@ export class Stage {
     this.opts = opts;
     this.reduced = opts.reduced;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.scene.fog = this.fog;
 
@@ -274,13 +312,30 @@ export class Stage {
       this.progress.files = total ? loaded / total : 1;
       this.report();
     };
+    this.manager.onLoad = () => {
+      this.filesIn = true;
+      void this.warm();
+    };
+    // Never wait on a stuck file for ever: warm up with what is in.
+    setTimeout(() => {
+      this.filesIn = true;
+      void this.warm();
+    }, 9000);
 
     this.build();
     this.progress.core = 1;
     this.report();
+    // Start compiling what is built already while the files and fonts load;
+    // warm() later only adds what came in since (the rest is cached).
+    void this.compileAll();
+    setTimeout(() => this.warmed(), 12000);
+    this.offCover = onReady(() => {
+      this.covered = false;
+    });
 
     this.onResize();
-    window.addEventListener('resize', this.onResize);
+    window.addEventListener('resize', this.onResizeSoon);
+    window.addEventListener('scroll', this.onScroll, { passive: true });
     window.addEventListener('pointermove', this.onPointer, { passive: true });
     document.documentElement.addEventListener('pointerleave', this.onPointerLeave);
     window.addEventListener('click', this.onClick);
@@ -290,7 +345,7 @@ export class Stage {
     document.addEventListener('visibilitychange', this.onVisibility);
     const main = document.getElementById('main');
     if (main) this.ro.observe(main);
-    this.loop();
+    this.stopFrames = onFrame(this.loop);
 
     // Text on canvases needs the web fonts first.
     Promise.race([
@@ -300,13 +355,124 @@ export class Stage {
       if (this.disposed) return;
       this.buildText();
       this.progress.fonts = 1;
+      this.fontsIn = true;
       this.report();
+      void this.warm();
     });
+  }
+
+  /**
+   * Compiles every shader program (for the screen and for the wet floor's
+   * reflection, which needs its own variants) and uploads every texture while
+   * the loading screen is up, using the GPU's parallel compile. Otherwise each
+   * compiles the first time it comes into view, and on an integrated GPU each
+   * one freezes the walk for a moment (about 1.2 s in all on an Intel HD 620).
+   */
+  private async warm() {
+    if (this.warmState || this.disposed || !this.filesIn || !this.fontsIn) return;
+    this.warmState = 1;
+    await this.compileAll();
+    if (this.disposed) return;
+    const seen = new Set<THREE.Texture>();
+    const upload = (v: unknown) => {
+      const t = v as THREE.Texture | null;
+      if (t?.isTexture && !(t as THREE.VideoTexture).isVideoTexture && t.image) seen.add(t);
+    };
+    this.scene.traverse((o) => {
+      const m = (o as THREE.Mesh).material;
+      for (const mat of Array.isArray(m) ? m : m ? [m] : []) {
+        for (const v of Object.values(mat)) upload(v);
+        const u = (mat as THREE.ShaderMaterial).uniforms;
+        if (u) for (const k in u) upload(u[k].value);
+      }
+    });
+    let slice = performance.now();
+    for (const t of seen) {
+      if (this.disposed) return;
+      if (this.warmState === 2 && this.covered) break; // the 12 s fallback already let the visitor in
+      if (performance.now() - slice > 8) {
+        await new Promise((r) => requestAnimationFrame(r));
+        slice = performance.now();
+      }
+      this.renderer.initTexture(t);
+    }
+    if (this.disposed) return;
+    await new Promise((r) => requestAnimationFrame(r));
+    if (this.disposed) return;
+    if (this.warmState !== 2 && (this.covered || !this.active)) this.drawAllOnce();
+    this.warmed();
+  }
+
+  /**
+   * One draw of everything, hidden and out-of-view things too, under the
+   * loading screen: it sends every mesh's geometry to the GPU now. Otherwise
+   * the slats and arches at the door upload theirs the first time they show,
+   * a 50-70 ms hitch on the first scroll.
+   */
+  private drawAllOnce() {
+    const shown: THREE.Object3D[] = [];
+    const culled: THREE.Object3D[] = [];
+    this.scene.traverse((o) => {
+      if (!o.visible) {
+        o.visible = true;
+        shown.push(o);
+      }
+      if (o.frustumCulled) {
+        o.frustumCulled = false;
+        culled.push(o);
+      }
+    });
+    try {
+      this.renderer.render(this.scene, this.camera);
+    } catch {
+      // Never block the visit on a warm-up draw.
+    } finally {
+      for (const o of shown) o.visible = false;
+      for (const o of culled) o.frustumCulled = true;
+    }
+  }
+
+  private warmed() {
+    if (this.warmState === 2) return;
+    this.warmState = 2;
+    // Judge the frame rate only from here: the loading frames are not the walk.
+    this.tuneAt = this.clock.elapsedTime + 3;
+    this.frameAvg = 1 / 60;
+    this.progress.warm = 1;
+    this.report();
+  }
+
+  /** compileAsync for everything in the scene, hidden things too, for the screen and the reflection. */
+  private async compileAll() {
+    const r = this.renderer;
+    const hidden: THREE.Object3D[] = [];
+    this.scene.traverse((o) => {
+      if (!o.visible) {
+        o.visible = true;
+        hidden.push(o);
+      }
+    });
+    try {
+      const screen = r.compileAsync(this.scene, this.camera);
+      let mirror: Promise<unknown> = Promise.resolve();
+      const rt = this.wet?.mesh.getRenderTarget();
+      if (rt) {
+        const prev = r.getRenderTarget();
+        r.setRenderTarget(rt);
+        mirror = r.compileAsync(this.scene, this.camera);
+        r.setRenderTarget(prev);
+      }
+      await Promise.all([screen, mirror]);
+    } catch {
+      // A failed compile shows up on first draw anyway; never block the visit.
+    } finally {
+      for (const o of hidden) o.visible = false;
+    }
   }
 
   private report() {
     const p = this.progress;
-    this.opts.onProgress(p.core * 0.3 + p.fonts * 0.25 + p.files * 0.45);
+    this.opts.onProgress(p.core * 0.2 + p.fonts * 0.2 + p.files * 0.35 + p.warm * 0.25);
   }
 
   // ───────────────────────────────── scene
@@ -328,7 +494,10 @@ export class Stage {
         uniforms: { uDark: { value: 0 }, uTime: { value: 0 }, uWeather: { value: 1 }, uSunDir: { value: new THREE.Vector3(0.6, 0.12, -0.8).normalize() }, uHorizon: { value: new THREE.Color() }, uZenith: { value: new THREE.Color() } },
       }),
     );
-    this.sky.renderOrder = -1;
+    // Drawn after the other opaque things (it sits at depth 1.0, so the depth
+    // test leaves it only the pixels nothing else covered): its noise then runs
+    // on the open sky alone, not on every pixel of the screen.
+    this.sky.renderOrder = 1000;
     s.add(this.sky);
 
     // Floor.
@@ -636,6 +805,19 @@ export class Stage {
         };
       })
       .sort((a, b) => a.y - b.y);
+    const y = window.scrollY;
+    this.obstaclesPage = [];
+    this.liveAt = -1;
+    for (const e of document.querySelectorAll<HTMLElement>(OBSTACLES)) {
+      if (e.closest(LIVE_OBSTACLES)) continue; // read live, in placeBubble
+      const r = e.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) this.obstaclesPage.push({ left: r.left, right: r.right, top: r.top + y, bottom: r.bottom + y });
+    }
+  }
+
+  /** The page's scroll as drawn this frame: Lenis' own value, or the last scroll event. */
+  private scrollTop() {
+    return getLenis()?.animatedScroll ?? this.scrollY;
   }
 
   setActive(on: boolean) {
@@ -656,9 +838,12 @@ export class Stage {
   dispose() {
     this.disposed = true;
     this.bala.dispose();
-    cancelAnimationFrame(this.raf);
+    this.stopFrames();
+    this.offCover();
     this.ro.disconnect();
-    window.removeEventListener('resize', this.onResize);
+    window.removeEventListener('resize', this.onResizeSoon);
+    clearTimeout(this.resizeT);
+    window.removeEventListener('scroll', this.onScroll);
     window.removeEventListener('pointermove', this.onPointer);
     document.documentElement.removeEventListener('pointerleave', this.onPointerLeave);
     window.removeEventListener('click', this.onClick);
@@ -685,23 +870,40 @@ export class Stage {
       if (on && !t.on) t.on = tagTexture(t.label, true);
       const look = on ? t.on! : t.idle;
       t.sprite.material.map = look.tex;
-      t.sprite.material.needsUpdate = true;
       const h = on ? 0.62 : 0.46;
       t.sprite.scale.set(h * look.aspect, h, 1);
-      t.sprite.material.opacity = this.focus.size && !on ? 0.55 : 1;
     }
   }
 
-  private onResize = () => {
+  private onScroll = () => {
+    this.scrollY = window.scrollY;
+  };
+
+  private resizeT = 0;
+  private onResizeSoon = () => {
+    this.applySize();
+    clearTimeout(this.resizeT);
+    this.resizeT = window.setTimeout(this.onResize, 120);
+  };
+
+  /** Canvas and camera follow the window at once (a phone's URL bar too). */
+  private applySize() {
     const w = window.innerWidth;
     const h = window.innerHeight;
+    this.vw = w;
+    this.vh = h;
     this.renderer.setSize(w, h, false);
     this.dust.material.uniforms.uPixel.value = this.renderer.getPixelRatio();
-    this.wet?.resize(this.reflectScale);
     this.camera.aspect = w / h;
     this.short = w / h > 1 ? clamp01((820 - h) / 220) : 0;
     this.camera.fov = w / h < 0.8 ? 62 : w / h < 1.2 ? 52 : 45;
     this.camera.updateProjectionMatrix();
+  }
+
+  private onResize = () => {
+    this.applySize();
+    this.measureBubble();
+    this.wet?.resize(this.reflectScale);
     this.refresh();
   };
 
@@ -714,8 +916,9 @@ export class Stage {
   private onPointer = (e: PointerEvent) => {
     // Only a mouse hovers: a finger's last spot stays put after it lifts.
     this.mouse = e.pointerType === 'mouse';
-    this.rawPointer.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
-    this.pointerTarget.set((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1);
+    this.rawPointer.set((e.clientX / this.vw) * 2 - 1, -(e.clientY / this.vh) * 2 + 1);
+    this.rayDirty = true;
+    this.pointerTarget.set((e.clientX / this.vw) * 2 - 1, (e.clientY / this.vh) * 2 - 1);
   };
 
   private hitsBala() {
@@ -784,7 +987,7 @@ export class Stage {
   private onClick = (e: MouseEvent) => {
     if (!this.active) return;
     if ((e.target as HTMLElement).closest('a, button, input, textarea, label, [role="tab"]')) return;
-    this.rawPointer.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
+    this.rawPointer.set((e.clientX / this.vw) * 2 - 1, -(e.clientY / this.vh) * 2 + 1);
     if (this.hitsBala()) {
       this.balaHiAt = -1; // this is his hello now
       // Clicked: he waves (the clip); mid-wave, he just answers; without the
@@ -810,7 +1013,16 @@ export class Stage {
     if (b.textContent !== text || !b.classList.contains('is-on')) sound.play('pop', { level: 0.55, pan });
     b.textContent = text;
     b.classList.add('is-on');
+    this.measureBubble();
     this.bubbleUntil = this.clock.elapsedTime + seconds;
+  }
+
+  /** The bubble's size, read once per line (or resize), never per frame. */
+  private measureBubble() {
+    const b = this.bubble;
+    if (!b) return;
+    this.bubbleW = b.offsetWidth;
+    this.bubbleH = b.offsetHeight;
   }
 
   private onVisibility = () => {
@@ -820,7 +1032,7 @@ export class Stage {
   private sample() {
     const a = this.anchors;
     if (!a.length) return { z: CAM.hero, dark: DARK.hero, look: 0, name: 'Entrance' };
-    const s = window.scrollY + window.innerHeight / 2;
+    const s = this.scrollTop() + this.vh / 2;
     if (s <= a[0].y) return a[0];
     if (s >= a[a.length - 1].y) return a[a.length - 1];
     let i = 0;
@@ -833,7 +1045,6 @@ export class Stage {
   }
 
   private loop = () => {
-    this.raf = requestAnimationFrame(this.loop);
     if (!this.active || document.hidden) return;
     const rawDt = this.clock.getDelta();
     const dt = Math.min(rawDt, 0.1);
@@ -841,8 +1052,12 @@ export class Stage {
     this.tune(rawDt, time);
     const target = this.sample();
     const k = this.reduced || this.cur.first ? 1 : 1 - Math.exp(-dt * 7);
+    // Lenis already eases the scroll: easing the walk as much again made it
+    // trail the wheel. With Lenis, the walk follows closely; the mood (dark,
+    // look) keeps its slow ease.
+    const kz = this.reduced || this.cur.first ? 1 : getLenis() ? 1 - Math.exp(-dt * 16) : k;
     this.cur.first = false;
-    this.cur.z = lerp(this.cur.z, target.z, k);
+    this.cur.z = lerp(this.cur.z, target.z, kz);
     this.cur.dark = lerp(this.cur.dark, target.dark, k);
     this.cur.look = lerp(this.cur.look, target.look, k);
     this.pointer.lerp(this.pointerTarget, this.reduced ? 1 : 1 - Math.exp(-dt * 3));
@@ -854,14 +1069,17 @@ export class Stage {
     this.updateHud(target.name);
     this.updateNib(dt, time, target.name);
     this.updateBala(dt, time);
-    this.renderer.render(this.scene, this.camera);
+    // Nothing is drawn until every program is compiled (the loading screen
+    // covers it): a draw before would compile them synchronously, frozen.
+    // (With no loading screen, the visitor is already in: draw at once.)
+    if (this.warmState === 2 || !this.covered) this.renderer.render(this.scene, this.camera);
   };
 
   /** Slow GPU? Step the resolution down until the walk feels smooth. */
   private tune(dt: number, time: number) {
     // Long gaps are the browser throttling a hidden or covered tab, not a slow
     // GPU: ignore them, or quality would drop for good after a tab switch.
-    if (dt > 0.12 || document.hidden) return;
+    if (dt > 0.12 || document.hidden || this.warmState !== 2) return;
     this.frameAvg = lerp(this.frameAvg, dt, 0.05);
     if (time < this.tuneAt) return;
     this.tuneAt = time + 2;
@@ -907,6 +1125,7 @@ export class Stage {
       const near = clamp01((ahead - 3) / 6);
       const on = this.focus.has(t.label);
       t.sprite.material.opacity = inside * near * (this.focus.size && !on ? 0.55 : 1);
+      t.sprite.visible = t.sprite.material.opacity > 0.003;
     }
     if (!this.reduced) {
       for (const t of this.tags) t.sprite.position.y = t.base.y + Math.sin(time * 0.7 + t.phase) * 0.14;
@@ -962,7 +1181,7 @@ export class Stage {
     this.nib.update(dt, time, this.nibSpeed, this.pointer, this.cur.dark, this.reduced);
     this.nibDist = z - lerp(11, 31, lift) - this.camera.position.z;
     this.nibDist = Math.abs(this.nibDist) || 11;
-    const sp = g.position.clone().project(this.camera);
+    const sp = this.tmp.copy(g.position).project(this.camera);
     this.nibPan = Math.max(-1, Math.min(1, sp.x)) * 0.8;
 
     // The scroll sound: air builds with speed, and each arch brushes past.
@@ -973,9 +1192,16 @@ export class Stage {
       this.arch = arch;
     }
 
-    const onBala = this.hitsBala();
+    // Hover tests only for a mouse, and only when the pointer or the walk moved.
+    if (this.mouse && (this.rayDirty || Math.abs(this.cur.z - this.rayZ) > 0.01 || ++this.rayTick % 6 === 0)) {
+      this.rayDirty = false;
+      this.rayZ = this.cur.z;
+      this.onBala = this.hitsBala();
+      this.onNib = !this.onBala && this.hitsNib();
+    } else if (!this.mouse) this.onBala = this.onNib = false;
+    const onBala = this.onBala;
     this.balaHovered = onBala && this.mouse;
-    const hover = onBala || this.hitsNib();
+    const hover = onBala || this.onNib;
     if (hover !== this.nibHover) {
       this.nibHover = hover;
       document.documentElement.toggleAttribute('data-nib-hover', hover);
@@ -996,37 +1222,53 @@ export class Stage {
 
     const b = this.bubble;
     if (!b) return;
-    if (time > this.bubbleUntil) b.classList.remove('is-on');
+    if (time > this.bubbleUntil && b.classList.contains('is-on')) b.classList.remove('is-on');
     // Bala's line ends when he leaves the view, rather than jumping to Nib or
     // sticking to the screen edge.
     if (this.speaker === 'bala' && b.classList.contains('is-on')) {
-      const h = this.bala.headTop.clone().applyMatrix4(this.bala.group.matrixWorld).project(this.camera);
+      const h = this.tmp.copy(this.bala.headTop).applyMatrix4(this.bala.group.matrixWorld).project(this.camera);
       if (!this.bala.group.visible || h.z > 1 || Math.abs(h.x) > 0.98 || Math.abs(h.y) > 0.98) b.classList.remove('is-on');
     }
     if (b.classList.contains('is-on')) {
       const head =
         this.speaker === 'bala'
-          ? this.bala.headTop.clone().applyMatrix4(this.bala.group.matrixWorld).project(this.camera)
-          : new THREE.Vector3(0, 2.75, 0).applyMatrix4(g.matrixWorld).project(this.camera);
-      const sx = (head.x * 0.5 + 0.5) * window.innerWidth;
-      const sy = (-head.y * 0.5 + 0.5) * window.innerHeight;
-      this.placeBubble(b, sx, sy, time);
+          ? this.tmp.copy(this.bala.headTop).applyMatrix4(this.bala.group.matrixWorld).project(this.camera)
+          : this.tmp.set(0, 2.75, 0).applyMatrix4(g.matrixWorld).project(this.camera);
+      const sx = (head.x * 0.5 + 0.5) * this.vw;
+      const sy = (-head.y * 0.5 + 0.5) * this.vh;
+      this.placeBubble(b, sx, sy);
     }
   }
 
   /** Puts the bubble beside Nib's head where it covers the least page text. */
-  private placeBubble(b: HTMLElement, sx: number, sy: number, time: number) {
-    if (time - this.obstaclesAt > 0.25) {
-      this.obstaclesAt = time;
-      const H = window.innerHeight;
-      this.obstacles = [...document.querySelectorAll<HTMLElement>(OBSTACLES)]
-        .map((e) => e.getBoundingClientRect())
-        .filter((r) => r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < H);
+  private placeBubble(b: HTMLElement, sx: number, sy: number) {
+    const W = this.vw;
+    const H = this.vh;
+    // The rects come from refresh() in page space: only scroll moves them, so
+    // the frame never reads the page's layout.
+    const top = this.scrollTop();
+    this.obstacles.length = 0;
+    for (const r of this.obstaclesPage) {
+      const t = r.top - top;
+      const b = r.bottom - top;
+      if (b > 0 && t < H) this.obstacles.push({ left: r.left, right: r.right, top: t, bottom: b });
     }
-    const W = window.innerWidth;
-    const H = window.innerHeight;
-    const w = b.offsetWidth;
-    const h = b.offsetHeight;
+    // Sticky and fixed text (and a practice tab's new panel): its real place,
+    // read a few times a second, only while the bubble is up.
+    const now = performance.now();
+    if (now - this.liveAt > 250) {
+      this.liveAt = now;
+      this.liveRects = [];
+      for (const box of document.querySelectorAll<HTMLElement>(LIVE_OBSTACLES)) {
+        for (const e of box.querySelectorAll<HTMLElement>(OBSTACLES)) {
+          const r = e.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < H) this.liveRects.push({ left: r.left, right: r.right, top: r.top, bottom: r.bottom });
+        }
+      }
+    }
+    for (const r of this.liveRects) this.obstacles.push(r);
+    const w = this.bubbleW;
+    const h = this.bubbleH;
     const spots = [
       { tail: 'left', x: sx - 8, y: sy - h - 6 },
       { tail: 'right', x: sx - w + 8, y: sy - h - 6 },
@@ -1038,26 +1280,34 @@ export class Stage {
     let bestCost = Infinity;
     let bx = 0;
     let by = 0;
+    let bestOver = 0;
     spots.forEach((p, i) => {
       const x = Math.min(Math.max(10, p.x), W - w - 10);
       const y = Math.min(Math.max(60, p.y), H - h - 10);
-      let cost = (Math.abs(x - p.x) + Math.abs(y - p.y)) * 2 + i * 4 + (i === this.spot ? 0 : 30);
+      let over = 0;
       for (const r of this.obstacles) {
         const ox = Math.max(0, Math.min(x + w, r.right + 8) - Math.max(x, r.left - 8));
         const oy = Math.max(0, Math.min(y + h, r.bottom + 6) - Math.max(y, r.top - 6));
-        cost += ox * oy * 0.08;
+        over += ox * oy;
       }
+      const cost = (Math.abs(x - p.x) + Math.abs(y - p.y)) * 2 + i * 4 + (i === this.spot ? 0 : 30) + over * 0.08;
       if (cost < bestCost) {
         bestCost = cost;
         best = i;
         bx = x;
         by = y;
+        bestOver = over;
       }
     });
     if (best !== this.spot) {
       this.spot = best;
       b.dataset.tail = spots[best].tail;
     }
+    // Nowhere free (a phone, with the text filling the screen): the line
+    // steps aside rather than cover what the visitor is reading.
+    const share = bestOver / (w * h);
+    const tucked = b.classList.contains('is-tucked');
+    if (tucked ? share < 0.15 : share > 0.25) b.classList.toggle('is-tucked', !tucked);
     b.style.transform = `translate3d(${bx.toFixed(1)}px, ${by.toFixed(1)}px, 0)`;
   }
 
@@ -1133,16 +1383,33 @@ export class Stage {
     }
   }
 
+  /**
+   * The wayfinder: written only when what it shows changes, and only to its own
+   * elements. (A custom property set on <html> restyles the whole page, which
+   * cost ~15 ms a frame on an integrated GPU laptop.)
+   */
   private updateHud(name: string) {
-    const walked = clamp01((CAM.hero - this.cur.z) / (CAM.hero - CAM.contact));
-    const root = document.documentElement;
-    root.style.setProperty('--walked', walked.toFixed(4));
-    const metres = document.querySelector('[data-metres]');
-    if (metres) metres.textContent = String(Math.round(CAM.hero - this.cur.z)).padStart(3, '0');
+    const h = this.hud;
+    if (!h.way?.isConnected) {
+      h.way = document.querySelector<HTMLElement>('.wayfinder');
+      h.metres = document.querySelector('[data-metres]');
+      h.place = document.querySelector('[data-place]');
+      h.walked = -1;
+      h.m = -1;
+    }
+    const walked = Math.round(clamp01((CAM.hero - this.cur.z) / (CAM.hero - CAM.contact)) * 1000);
+    if (walked !== h.walked) {
+      h.walked = walked;
+      h.way?.style.setProperty('--walked', String(walked / 1000));
+    }
+    const m = Math.round(CAM.hero - this.cur.z);
+    if (m !== h.m && h.metres) {
+      h.m = m;
+      h.metres.textContent = String(m).padStart(3, '0');
+    }
     if (name !== this.section) {
       this.section = name;
-      const el = document.querySelector('[data-place]');
-      if (el) el.textContent = name;
+      if (h.place) h.place.textContent = name;
     }
   }
 }

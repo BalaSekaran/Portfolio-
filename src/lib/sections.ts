@@ -9,8 +9,6 @@ export const SECTIONS = [
   { id: 'contact', label: 'Contact' },
 ] as const;
 
-export type SectionId = (typeof SECTIONS)[number]['id'];
-
 /** Scroll position that puts a section's first camera stop mid-screen. */
 export function sectionY(id: string) {
   if (id === 'home') return 0;

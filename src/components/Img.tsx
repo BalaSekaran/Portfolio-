@@ -21,7 +21,7 @@ export function Img({ k, alt, sizes = '100vw', eager = false, className }: Props
       height={e.height}
       alt={alt}
       loading={eager ? 'eager' : 'lazy'}
-      decoding={eager ? 'sync' : 'async'}
+      decoding="async"
       {...(eager ? { fetchPriority: 'high' as const } : {})}
     />
   );

@@ -2,13 +2,11 @@
 
 :root {
   --paper: #eae9e4;
-  --paper-high: #f6f5f1;
   --ink: #08090b;
   --graphite: #17191d;
   --plate: #0d0e12;
   --silver: #a8adb7;
   --blue: #587bff;
-  --blue-ink: #3552d6;
   --warm: #ffc98a;
 
   /* light tone (daylight halls) */
@@ -28,15 +26,10 @@
   --font-sans: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
-  --step--1: clamp(0.76rem, 0.74rem + 0.1vw, 0.82rem);
   --step-0: clamp(0.96rem, 0.92rem + 0.18vw, 1.06rem);
   --step-1: clamp(1.14rem, 1.04rem + 0.46vw, 1.44rem);
-  --step-2: clamp(1.5rem, 1.2rem + 1.3vw, 2.3rem);
-  --step-3: clamp(2rem, 1.3rem + 3vw, 4rem);
 
   --gutter: clamp(1.25rem, 4.2vw, 4.5rem);
-  --radius-s: 12px;
-  --radius-m: 20px;
   --radius-l: clamp(22px, 2.6vw, 36px);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
@@ -335,6 +328,10 @@ html[data-page='study'] .wayfinder {
   background: var(--solid-bg);
   color: var(--solid-fg);
   border-color: var(--solid-bg);
+  /* Opaque: a blur behind it is never seen, but costs a GPU pass every frame
+     over the moving 3D scene. */
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 .pill--solid:hover,
 .btn-primary:hover {
@@ -478,20 +475,35 @@ html[data-page='study'] .wayfinder {
   white-space: nowrap;
 }
 .nav__status i {
+  position: relative;
   width: 7px;
   height: 7px;
   border-radius: 50%;
   background: var(--blue);
-  box-shadow: 0 0 0 0 #587bff99;
+}
+/* The pulse is a ring that scales and fades (compositor-only), not an
+   animated box-shadow, which repainted every frame for ever. */
+.nav__status i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: #587bff99;
   animation: pulse 2.4s infinite;
 }
 
 @keyframes pulse {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
   70% {
-    box-shadow: 0 0 0 8px #587bff00;
+    transform: scale(3.3);
+    opacity: 0;
   }
   100% {
-    box-shadow: 0 0 0 0 #587bff00;
+    transform: scale(3.3);
+    opacity: 0;
   }
 }
 
@@ -604,7 +616,9 @@ html[data-page='study'] .wayfinder {
   pointer-events: none;
   opacity: 0;
   transform: translate(50%, -50%);
-  transition: opacity 0.9s var(--ease-out), color var(--theme-time) var(--ease-in-out);
+  /* No colour transition: a 1px rail and tiny text need none, and it would
+     restyle it every frame for 0.9s at each day/night change. */
+  transition: opacity 0.9s var(--ease-out);
 }
 .wayfinder[data-ready='true'] {
   opacity: 1;
@@ -615,10 +629,12 @@ html[data-page='study'] .wayfinder {
   height: 100%;
   background: var(--line-strong);
 }
+/* Moved by translate (no layout) along the rail, whose height is the wayfinder's. */
 .wayfinder__rail i {
   position: absolute;
   left: 50%;
-  top: calc(var(--walked) * 100%);
+  top: 0;
+  translate: 0 calc(var(--walked) * min(46svh, 24rem));
   width: 9px;
   height: 9px;
   border-radius: 50%;
@@ -629,7 +645,8 @@ html[data-page='study'] .wayfinder {
 .wayfinder__text {
   position: absolute;
   left: 50%;
-  top: calc(var(--walked) * 100% + 1rem);
+  top: 1rem;
+  translate: 0 calc(var(--walked) * min(46svh, 24rem));
   display: flex;
   gap: 0.8rem;
   padding: 0.35rem 0.1rem;
@@ -641,7 +658,6 @@ html[data-page='study'] .wayfinder {
   white-space: nowrap;
   writing-mode: vertical-rl;
   transform: translateX(-50%);
-  backdrop-filter: blur(8px);
 }
 .wayfinder__metres {
   color: var(--fg-faint);
@@ -660,6 +676,7 @@ html[data-page='study'] .wayfinder {
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.24s linear;
+  will-change: transform;
 }
 .cursor.is-visible {
   opacity: 1;
@@ -1069,6 +1086,11 @@ html.motion .reveal.is-in {
   filter: blur(26px);
   pointer-events: none;
   transition: background-color var(--theme-time) var(--ease-in-out);
+}
+/* Each card on its own layer: its blurred mist is drawn once and then only
+   moved by the pointer parallax and the reveal, never re-blurred per frame. */
+.card {
+  will-change: transform, translate;
 }
 html.motion .card {
   opacity: 0;
@@ -1811,6 +1833,9 @@ html.motion .card.is-in {
   opacity: 1;
   scale: 1;
 }
+.nib-say.is-on.is-tucked {
+  opacity: 0;
+}
 
 html[data-page='study'] .nib-say {
   display: none;
@@ -1955,12 +1980,14 @@ html[data-nib-hover] body {
   gap: 2px;
   height: 0.85rem;
 }
+/* Scaled, not resized: the bars bounce on the compositor, with no layout. */
 .nav__sound-bars i {
   width: 2px;
-  height: 30%;
+  height: 100%;
   border-radius: 2px;
   background: currentColor;
-  transition: height 0.3s var(--ease-out);
+  transform: scaleY(0.3);
+  transition: transform 0.3s var(--ease-out);
 }
 .nav__sound[data-state='on'] .nav__sound-bars i {
   animation: sound-bar 0.9s ease-in-out infinite alternate;
@@ -1985,10 +2012,10 @@ html[data-nib-hover] body {
 }
 @keyframes sound-bar {
   from {
-    height: 25%;
+    transform: scaleY(0.25);
   }
   to {
-    height: 100%;
+    transform: scaleY(1);
   }
 }
 html[data-inside] .nav__sound {

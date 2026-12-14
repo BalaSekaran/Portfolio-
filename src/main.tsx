@@ -11,6 +11,11 @@ import { Project } from './pages/Project';
 import { startSmoothScroll } from './motion/engine';
 import './styles.css';
 
+// /about/ and /about serve the same file: use the one form every check expects.
+if (location.pathname.length > 1 && location.pathname.endsWith('/')) {
+  history.replaceState(history.state, '', (location.pathname.replace(/\/+$/, '') || '/') + location.search + location.hash);
+}
+
 startSmoothScroll();
 
 const router = createBrowserRouter([

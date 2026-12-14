@@ -37,7 +37,6 @@ type Base = {
   behance: string;
   live?: { label: string; href: string };
   next: string;
-  thumbAlt: string;
 };
 
 export type CaseStudy = Base & {
@@ -171,7 +170,6 @@ export const PROJECTS: Project[] = [
     dataNote: 'Figures and charts in these screens are example data.',
     behance: 'https://www.behance.net/gallery/180080343/Finance-Application-Case-Study',
     next: 'retail-promotion-builder',
-    thumbAlt: 'Advisor dashboard with headline figures and a benchmarking chart.',
   },
   {
     kind: 'case',
@@ -249,7 +247,6 @@ export const PROJECTS: Project[] = [
     ],
     behance: 'https://www.behance.net/gallery/201345743/Promotion-and-advertisement-management',
     next: 'course-management-analytics',
-    thumbAlt: 'Create Promotion screen at the Promotion Configuration step.',
   },
   {
     kind: 'case',
@@ -337,7 +334,6 @@ export const PROJECTS: Project[] = [
     ],
     behance: 'https://www.behance.net/gallery/201025925/Course-Management-and-Analytics-Platform',
     next: 'emc-learner-reviews',
-    thumbAlt: 'Lesson view with the video player and course outline.',
   },
   {
     kind: 'note',
@@ -388,7 +384,6 @@ export const PROJECTS: Project[] = [
     },
     behance: 'https://www.behance.net/gallery/259638067/Design-to-Development-with-Claude-AI',
     next: 'quest-stock-research',
-    thumbAlt: 'EMC reviews page on desktop and phone.',
   },
   {
     kind: 'note',
@@ -426,7 +421,6 @@ export const PROJECTS: Project[] = [
     ],
     behance: 'https://www.behance.net/gallery/220119685/Stock-Analytical-Tool',
     next: 'employee-self-service',
-    thumbAlt: 'Quest company header and peer comparison.',
   },
   {
     kind: 'note',
@@ -464,7 +458,6 @@ export const PROJECTS: Project[] = [
     ],
     behance: 'https://www.behance.net/gallery/201017233/Employee-Self-Service',
     next: 'engagement-letter-workspace',
-    thumbAlt: 'Employee Self Service dashboard.',
   },
   {
     kind: 'note',
@@ -502,7 +495,6 @@ export const PROJECTS: Project[] = [
     ],
     behance: 'https://www.behance.net/gallery/201015073/Agreement-Letter-Creatation-Application',
     next: 'saree-storefront',
-    thumbAlt: 'Engagement letters dashboard table.',
   },
   {
     kind: 'note',
@@ -545,7 +537,6 @@ export const PROJECTS: Project[] = [
     ],
     behance: 'https://www.behance.net/gallery/245518845/Ecommerce',
     next: 'emc-main-website',
-    thumbAlt: 'Saree storefront hero on desktop.',
   },
   {
     kind: 'note',
@@ -591,7 +582,6 @@ export const PROJECTS: Project[] = [
     },
     behance: 'https://www.behance.net/gallery/259637003/Design-to-Development-with-Claude-AI',
     next: 'lecture-head-waitlist',
-    thumbAlt: 'EMC homepage on desktop and phone.',
   },
   {
     kind: 'note',
@@ -623,7 +613,6 @@ export const PROJECTS: Project[] = [
     ],
     behance: 'https://www.behance.net/gallery/244416517/Product-Landing-Page',
     next: 'agnel-john-landing',
-    thumbAlt: 'Lecture Head landing page hero with dashboard preview.',
   },
   {
     kind: 'note',
@@ -656,7 +645,6 @@ export const PROJECTS: Project[] = [
     ],
     behance: 'https://www.behance.net/gallery/244415975/Landing-page',
     next: 'emc-earlier-landing-review',
-    thumbAlt: 'Agnel John landing page hero with number tiles.',
   },
   {
     kind: 'note',
@@ -699,7 +687,6 @@ export const PROJECTS: Project[] = [
     },
     behance: 'https://www.behance.net/gallery/218087709/Landing-and-Review-Page-UI',
     next: 'stupidpreneur-motion-concept',
-    thumbAlt: 'Earlier EMC homepage with a blue accent.',
   },
   {
     kind: 'note',
@@ -735,7 +722,6 @@ export const PROJECTS: Project[] = [
     ],
     behance: 'https://www.behance.net/gallery/218084273/Website-with-animation-Concept',
     next: 'changepond-team-page',
-    thumbAlt: 'Stupidpreneur homepage hero.',
   },
   {
     kind: 'note',
@@ -766,7 +752,6 @@ export const PROJECTS: Project[] = [
     ],
     behance: 'https://www.behance.net/gallery/154671647/Team-page',
     next: 'thanima-kitchen',
-    thumbAlt: 'Changepond team page hero with the word Creative in a selection box.',
   },
   {
     kind: 'note',
@@ -795,7 +780,6 @@ export const PROJECTS: Project[] = [
     ],
     behance: 'https://www.behance.net/gallery/128355947/Restaurant-website',
     next: 'hiscox-ux-analysis',
-    thumbAlt: 'Thanima Kitchen hero with the featured dish and offer.',
   },
   {
     kind: 'artifact',
@@ -819,10 +803,7 @@ export const PROJECTS: Project[] = [
     },
     behance: 'https://www.behance.net/gallery/201184035/UX-Analysis',
     next: 'investment-advisor-workspace',
-    thumbAlt: 'Hiscox UX Analysis cover.',
   },
 ];
-
-export const FEATURED = ['investment-advisor-workspace', 'retail-promotion-builder', 'course-management-analytics'];
 
 export const projectBySlug = (slug: string | undefined) => PROJECTS.find((p) => p.slug === slug);

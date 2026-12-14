@@ -45,6 +45,22 @@ export function Layout() {
   const [progress, setProgress] = useState(0);
   // The preloader only plays when the visit starts in the pavilion.
   const [loaded, setLoaded] = useState(() => !home);
+  // The loading screen stays up a moment longer than the page is locked: it
+  // slides away while the page already comes in.
+  const [veil, setVeil] = useState(home);
+  // The 3D pavilion: at once on a home route. A visit that starts on a project
+  // page builds it hidden once that page is idle, so the page comes first and
+  // going home still finds it ready. Once built, it stays.
+  const [wantStage, setWantStage] = useState(home);
+  useEffect(() => {
+    if (home) return;
+    const idle = window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 2000));
+    const id = idle(() => void import('../stage/Stage').then(() => setWantStage(true), () => {}), { timeout: 5000 });
+    return () => (window.cancelIdleCallback ?? clearTimeout)(id);
+    // Once, on the page the visit started on.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  if (home && !wantStage) setWantStage(true);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -72,8 +88,8 @@ export function Layout() {
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <StageCanvas active={home} onProgress={setProgress} />
-      {!loaded && <Preloader progress={progress} onDone={() => setLoaded(true)} />}
+      {wantStage && <StageCanvas active={home} onProgress={setProgress} />}
+      {veil && <Preloader progress={progress} onOpen={() => setLoaded(true)} onDone={() => setVeil(false)} />}
       <div id="page">
         <Nav />
         <Wayfinder show={home && loaded} />

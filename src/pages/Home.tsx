@@ -8,7 +8,7 @@ import { goTo } from '../lib/sections';
 import { sound } from '../lib/sound';
 import { useMeta } from '../lib/useMeta';
 import { splitTitle, useWipeLink } from '../lib/useWipeLink';
-import { getStage, onReady } from '../stage/bridge';
+import { onReady, setFocus } from '../stage/bridge';
 import { CAM, DARK, FEATURED, LOOK, workLook } from '../stage/plan';
 
 const i = (n: number) => ({ '--i': n }) as CSSProperties;
@@ -155,14 +155,14 @@ function Expertise() {
   const p = PRACTICES[sel];
 
   useEffect(() => {
-    const apply = () => getStage()?.setFocus(PRACTICES[sel].skills);
+    const apply = () => setFocus(PRACTICES[sel].skills);
     apply();
     return onReady(apply);
   }, [sel]);
 
   const pick = (n: number) => {
     if (n !== sel) sound.play('tick', { pitch: 1 + n * 0.09 });
-    pick(n);
+    setSel(n);
   };
 
   const onKey = (e: KeyboardEvent) => {

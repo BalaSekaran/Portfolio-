@@ -8,7 +8,11 @@ import { reducedMotion } from '../motion/engine';
 const webgl = () => {
   try {
     const c = document.createElement('canvas');
-    return !!(c.getContext('webgl2') || c.getContext('webgl'));
+    // three's renderer needs WebGL2; with only WebGL1 the site shows its no-3D look.
+    const gl = c.getContext('webgl2');
+    // Let the probe's context go at once: it would sit beside the real one.
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    return !!gl;
   } catch {
     return false;
   }
@@ -62,15 +66,28 @@ export function StageCanvas({ active, onProgress }: { active: boolean; onProgres
     // Three.js loads as its own chunk, so the page text is never waiting on it.
     import('../stage/Stage').then(({ Stage }) => {
       if (cancelled || !ref.current) return;
-      const s = new Stage(ref.current, {
-        reduced: reducedMotion(),
-        onProgress: (p) => progress.current(p),
-        tags: ALL_SKILLS,
-        panels: PANELS,
-      });
+      let s: InstanceType<typeof Stage>;
+      try {
+        s = new Stage(ref.current, {
+          reduced: reducedMotion(),
+          onProgress: (p) => progress.current(p),
+          tags: ALL_SKILLS,
+          panels: PANELS,
+        });
+      } catch {
+        // No usable GPU after all: the plain page, at once, not a stuck loader.
+        document.documentElement.classList.add('no-webgl');
+        progress.current(1);
+        return;
+      }
       s.setActive(isActive.current);
       stage.current = s;
       setStage(s);
+    }).catch(() => {
+      // The 3D code could not load (offline, a bad deploy): the plain page.
+      if (cancelled) return;
+      document.documentElement.classList.add('no-webgl');
+      progress.current(1);
     });
     return () => {
       cancelled = true;

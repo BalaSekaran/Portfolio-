@@ -16,4 +16,3 @@ export function getImage(key: string): ImageEntry {
 
 export const srcSetOf = (e: ImageEntry) => e.srcset.map((s) => `${s.src} ${s.w}w`).join(', ');
 export const largest = (e: ImageEntry) => e.srcset[e.srcset.length - 1].src;
-export const smallestAtLeast = (e: ImageEntry, w: number) => (e.srcset.find((s) => s.w >= w) ?? e.srcset[e.srcset.length - 1]).src;

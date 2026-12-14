@@ -125,7 +125,7 @@ function CaseStudyView({ p }: { p: CaseStudy }) {
       </div>
 
       <ShotFigure shot={p.hero} eager className="hero-shot" sizes="(min-width: 1200px) 1100px, 100vw" />
-      <ShotFigure shot={p.heroDetail} className="hero-detail" sizes="100vw" />
+      <ShotFigure shot={p.heroDetail} className="hero-detail" sizes="(min-width: 700px) 640px, 100vw" />
 
       {p.decisions.map((d, i) => (
         <section key={d.heading} className="decision reveal" aria-labelledby={`d${i}`}>
@@ -224,7 +224,7 @@ function ArtifactView({ p }: { p: Artifact }) {
           </p>
         ))}
       </div>
-      <ShotFigure shot={p.shots[0]} eager className="artifact-shot" sizes="(min-width: 900px) 720px, 100vw" />
+      <ShotFigure shot={p.shots[0]} eager className="artifact-shot" sizes="(min-width: 700px) 640px, 100vw" />
       <Outbound p={p} />
       <NextProject slug={p.next} />
     </article>

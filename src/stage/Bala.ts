@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { isReady, onReady } from './bridge';
 
 // Bala, the host: his own video, cut out of its green screen, given real volume.
 // At rest he is the clip's first frame (a still); when he says hi the clip
@@ -128,6 +129,8 @@ uniform vec2 uCell;
 uniform vec2 uCellW;
 float baRaw(vec2 uv) {
   float still = texture2D(uDepth, uv).r;
+  // The clip's depth only while it shows: at rest each vertex skips the fetch.
+  if (uMix <= 0.) return still;
   float clip = texture2D(uVid, vec2(${f(VID.depthX / VID.w)} + uv.x * ${f(DEPTH_W / VID.w)}, ${f(1 - DEPTH_H / VID.h)} + uv.y * ${f(DEPTH_H / VID.h)})).r;
   return mix(still, clip, uMix);
 }
@@ -221,6 +224,11 @@ export class Bala {
   /** @param withClip false under reduced motion: the clip is never fetched. */
   constructor(manager?: THREE.LoadingManager, withClip = true) {
     this.withClip = withClip;
+    // The clip once the visitor is in, when the browser has a moment.
+    this.offReady = onReady(() => {
+      const idle = window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 300));
+      idle(() => !this.gone && this.loadWave(), { timeout: 1500 });
+    });
     const tex = new THREE.TextureLoader(manager).load(PHOTO, () => {
       this.photoOk = true;
       this.loadWave();
@@ -235,15 +243,14 @@ export class Bala {
     // be laid over it (it would ring him in a dark line).
     const edge = [this.material(tex, 1, true), new THREE.MeshBasicMaterial({ visible: false })];
 
-    this.body.visible = false; // until the depth map is in
     const place = (geo: THREE.BufferGeometry) => {
       const edgeMesh = new THREE.Mesh(geo, edge);
       // After what lies behind him (floor, its lettering and reflection, the
       // portal glow, his shadow), so his soft outline is laid over them, not
       // under; the dust (5) still drifts in front.
       edgeMesh.renderOrder = 2;
+      // (Stage shows him only once photo and depth are both in: `ready`.)
       this.body.add(new THREE.Mesh(geo, solid), edgeMesh);
-      this.body.visible = true;
       this.depthOk = true;
       this.loadWave();
     };
@@ -280,7 +287,8 @@ export class Bala {
    * never stalls mid-wave. If it cannot load or play, he simply stays the still.
    */
   private loadWave() {
-    if (this.video || !this.ready || !this.withClip) return;
+    // Never during the loading screen: it would compete with what that waits on.
+    if (this.gone || this.video || !this.ready || !this.withClip || !isReady()) return;
     const v = document.createElement('video');
     v.muted = true;
     v.defaultMuted = true;
@@ -326,6 +334,7 @@ export class Bala {
     fetch(WAVE)
       .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status)))))
       .then((b) => {
+        if (this.gone) return;
         this.clipUrl = URL.createObjectURL(b);
         v.src = this.clipUrl;
         v.load();
@@ -487,8 +496,13 @@ totalEmissiveRadiance += uRim * pow(1. - facing, 3.) * uGlowScale;`,
     this.video?.pause();
   }
 
+  private offReady: () => void;
+  private gone = false;
+
   /** Lets go of the clip (decoder, texture, blob) and the textures only he holds. */
   dispose() {
+    this.gone = true;
+    this.offReady();
     this.rest();
     const v = this.video;
     if (v) {
