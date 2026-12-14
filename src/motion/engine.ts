@@ -1,14 +1,11 @@
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
 
-gsap.registerPlugin(ScrollTrigger, SplitText);
 // Animations follow real time even when the browser throttles frames, so
 // text and images can never be left part-way through an entrance.
 gsap.ticker.lagSmoothing(0);
 
-export { gsap, ScrollTrigger, SplitText };
+export { gsap };
 
 export const reducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -25,11 +22,9 @@ export function startSmoothScroll() {
   lenis = new Lenis({
     lerp: 0.1,
     wheelMultiplier: 1,
-    anchors: { offset: -88 },
     // Let the image viewer and anything marked data-lenis-prevent scroll natively.
     prevent: (node) => !!node.closest('dialog, [data-lenis-prevent]'),
   });
-  lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((t) => lenis?.raf(t * 1000));
   return lenis;
 }

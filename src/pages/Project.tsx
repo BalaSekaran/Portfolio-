@@ -1,8 +1,9 @@
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { ShotFigure } from '../components/Shot';
-import { CATEGORY_LABEL, projectBySlug, type Artifact, type CaseStudy, type Note, type Project as P } from '../data/projects';
+import { CATEGORY_LABEL, PROJECTS, projectBySlug, type Artifact, type CaseStudy, type Note, type Project as P } from '../data/projects';
 import { SITE } from '../data/site';
 import { useMeta } from '../lib/useMeta';
+import { splitTitle, useWipeLink } from '../lib/useWipeLink';
 import { NotFound } from './NotFound';
 
 const ext = (label: string) => (
@@ -12,25 +13,28 @@ const ext = (label: string) => (
   </>
 );
 
-function BackToWork() {
-  const location = useLocation();
-  const navigate = useNavigate();
-  const fromWork = (location.state as { fromWork?: boolean } | null)?.fromWork;
+function StudyBar({ p }: { p: P }) {
+  const go = useWipeLink();
+  const n = PROJECTS.findIndex((x) => x.slug === p.slug);
+  const prev = PROJECTS[(n - 1 + PROJECTS.length) % PROJECTS.length];
+  const next = PROJECTS[(n + 1) % PROJECTS.length];
   return (
-    <p className="back">
-      <Link
-        to="/work"
-        onClick={(e) => {
-          // Return to the same list, filter and scroll position when we came from it.
-          if (fromWork && window.history.length > 1) {
-            e.preventDefault();
-            navigate(-1);
-          }
-        }}
-      >
-        <span aria-hidden="true">←</span> All work
+    <nav className="study-bar" aria-label="Case study">
+      <Link className="pill pill--solid study-bar__close" to="/" state={{ section: 'work' }} onClick={go('/', { section: 'work' })}>
+        <span aria-hidden="true">✕</span> Close<span className="sr-only"> and return to selected work</span>
       </Link>
-    </p>
+      <div className="study-bar__nav">
+        <span className="mono">
+          {String(n + 1).padStart(2, '0')} / {PROJECTS.length}
+        </span>
+        <Link className="round" to={`/work/${prev.slug}`} onClick={go(`/work/${prev.slug}`)} aria-label={`Previous project: ${prev.title}`}>
+          ←
+        </Link>
+        <Link className="round" to={`/work/${next.slug}`} onClick={go(`/work/${next.slug}`)} aria-label={`Next project: ${next.title}`}>
+          →
+        </Link>
+      </div>
+    </nav>
   );
 }
 
@@ -74,12 +78,14 @@ function Outbound({ p }: { p: P }) {
 }
 
 function NextProject({ slug }: { slug: string }) {
+  const go = useWipeLink();
   const next = projectBySlug(slug)!;
+  const [a, b] = splitTitle(next.title);
   return (
     <nav className="next" aria-label="Next project">
-      <p className="next-label">Next project</p>
-      <Link to={`/work/${next.slug}`} className="next-link">
-        {next.title} <span aria-hidden="true">→</span>
+      <p className="mono">Next project</p>
+      <Link to={`/work/${next.slug}`} className="next-link" onClick={go(`/work/${next.slug}`)} data-cursor="Open">
+        {a} <span className="tone">{b}</span> <span aria-hidden="true">→</span>
       </Link>
       <p className="next-text">{next.tile}</p>
     </nav>
@@ -87,16 +93,17 @@ function NextProject({ slug }: { slug: string }) {
 }
 
 function Head({ p }: { p: P }) {
+  const [a, b] = splitTitle(p.title);
   return (
     <header className="project-head">
-      <BackToWork />
+      <StudyBar p={p} />
       <p className="eyebrow mono">
-        {p.discipline}
+        {p.discipline.split(' · ').join(' / ')}
         {p.aiBuild && <span className="tag">AI-assisted build</span>}
         {p.earlier && <span className="tag tag-muted">Earlier design</span>}
       </p>
-      <h1 className="display-sm" tabIndex={-1} data-split="now">
-        {p.title}
+      <h1 className="study-title" tabIndex={-1}>
+        {a} <span className="tone">{b}</span>
       </h1>
     </header>
   );
@@ -124,7 +131,7 @@ function CaseStudyView({ p }: { p: CaseStudy }) {
         <section key={d.heading} className="decision reveal" aria-labelledby={`d${i}`}>
           <div className="decision-text prose">
             <p className="decision-num">Decision {i + 1}</p>
-            <h2 id={`d${i}`} data-split>
+            <h2 id={`d${i}`}>
               {d.heading}
             </h2>
             <p className="question">
@@ -144,10 +151,10 @@ function CaseStudyView({ p }: { p: CaseStudy }) {
       ))}
 
       <section className="enables reveal" aria-labelledby="enables-heading">
-        <h2 id="enables-heading" data-split>
+        <h2 id="enables-heading">
           What the design enables
         </h2>
-        <ul data-stagger>
+        <ul>
           {p.enables.map((t) => (
             <li key={t}>{t}</li>
           ))}
@@ -177,7 +184,7 @@ function NoteView({ p }: { p: Note }) {
       <section className="decision reveal" aria-labelledby="choice-heading">
         <div className="decision-text prose">
           <p className="decision-num">Design choice</p>
-          <h2 id="choice-heading" data-split>
+          <h2 id="choice-heading">
             {p.choiceHeading}
           </h2>
           {p.choice.map((t) => (
