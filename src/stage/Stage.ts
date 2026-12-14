@@ -566,7 +566,7 @@ export class Stage {
   private buildGuide() {
     this.nib.group.position.set(1.7, 0, CAM.hero - 11);
     // The photo loads through the stage's manager, so the loading screen waits for it.
-    this.bala = new Bala(this.manager);
+    this.bala = new Bala(this.manager, !this.reduced);
     this.bala.group.position.copy(BALA_SPOTS.about);
     this.scene.add(this.nib.group, this.bala.group);
   }
@@ -655,6 +655,7 @@ export class Stage {
 
   dispose() {
     this.disposed = true;
+    this.bala.dispose();
     cancelAnimationFrame(this.raf);
     this.ro.disconnect();
     window.removeEventListener('resize', this.onResize);
@@ -786,8 +787,9 @@ export class Stage {
     this.rawPointer.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
     if (this.hitsBala()) {
       this.balaHiAt = -1; // this is his hello now
-      // Clicked: he waves (the clip), or, mid-wave or without it, laughs.
-      if (this.bala.waving || this.reduced || !this.bala.wave()) {
+      // Clicked: he waves (the clip); mid-wave, he just answers; without the
+      // clip, he laughs.
+      if (!this.bala.waving && (this.reduced || !this.bala.wave(true))) {
         this.bala.laugh();
         sound.play('chuckle', { pan: this.balaPan() });
       }

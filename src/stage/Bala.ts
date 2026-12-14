@@ -164,7 +164,7 @@ export class Bala {
     uBlink: { value: 0 }, // 0 open … 1 shut
     uBrow: { value: 0 }, // 0 rest … 1 raised
     uDepth: { value: blank() as THREE.Texture },
-    uVid: { value: blank() as THREE.Texture },
+    uVid: { value: blank() as THREE.Texture }, // the clip's texture only while it plays
     uMix: { value: 0 }, // 0 the still … 1 the clip
     // One mesh cell, in uv and in world units: the step for the normals.
     uCell: { value: new THREE.Vector2(1 / COLS, 1 / ROWS) },
@@ -190,6 +190,19 @@ export class Bala {
   private depthOk = false;
   /** The wave clip: loaded after he is, played on request. */
   private video?: HTMLVideoElement;
+  private vidTex?: THREE.VideoTexture;
+  /** Bound to uVid while the clip is idle, so a paused video is never re-uploaded. */
+  private readonly idleVid = blank();
+  private clipUrl = '';
+  /** The clip may play without a click (the muted warm-up was allowed). */
+  private autoOk = false;
+  /** Warming the decoder: the clip's texture stays bound meanwhile. */
+  private warming = false;
+  /** play() has resolved for this wave: from now its time must move on. */
+  private started = false;
+  private lastT = -1;
+  private stuckT = 0;
+  private readonly withClip: boolean;
   private clipOk = false;
   private playing = false;
   private mix = 0;
@@ -205,7 +218,9 @@ export class Bala {
     return this.playing;
   }
 
-  constructor(manager?: THREE.LoadingManager) {
+  /** @param withClip false under reduced motion: the clip is never fetched. */
+  constructor(manager?: THREE.LoadingManager, withClip = true) {
+    this.withClip = withClip;
     const tex = new THREE.TextureLoader(manager).load(PHOTO, () => {
       this.photoOk = true;
       this.loadWave();
@@ -265,7 +280,7 @@ export class Bala {
    * never stalls mid-wave. If it cannot load or play, he simply stays the still.
    */
   private loadWave() {
-    if (this.video || !this.ready) return;
+    if (this.video || !this.ready || !this.withClip) return;
     const v = document.createElement('video');
     v.muted = true;
     v.defaultMuted = true;
@@ -273,34 +288,46 @@ export class Bala {
     v.setAttribute('playsinline', '');
     v.preload = 'auto';
     this.video = v;
+    // From the metadata, not the first frame: iOS will not preload a video's
+    // frames before play(), so 'loadeddata' may never come by itself there.
     v.addEventListener(
-      'loadeddata',
+      'loadedmetadata',
       () => {
         const t = new THREE.VideoTexture(v);
+        this.vidTex = t;
         // Packed alpha and depth must come through as they are: the colour is
         // decoded from sRGB in the shader.
         t.colorSpace = THREE.NoColorSpace;
         t.minFilter = t.magFilter = THREE.LinearFilter;
         t.generateMipmaps = false;
-        this.uniforms.uVid.value = t;
+        this.clipOk = true;
         // Start the decoder once now, while nothing waits on it (a muted frame,
         // unseen: the still is showing), so the wave's first frame comes
-        // without a hitch. If the browser will not play it, he stays the still.
+        // without a hitch. If the browser will not play it without a click
+        // (Low Power Mode, autoplay blocked), the hello stays the still and
+        // only a click (which may play it) waves.
+        this.warming = true;
         v.play()
           .then(() => {
+            if (this.playing) return;
             v.pause();
             v.currentTime = 0;
-            this.clipOk = true;
+            this.autoOk = true;
           })
-          .catch(() => (this.clipOk = false));
+          .catch(() => {})
+          .finally(() => (this.warming = false));
       },
       { once: true },
     );
-    v.addEventListener('error', () => (this.clipOk = false));
+    v.addEventListener('error', () => {
+      this.clipOk = false;
+      if (this.playing) this.rest();
+    });
     fetch(WAVE)
       .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status)))))
       .then((b) => {
-        v.src = URL.createObjectURL(b);
+        this.clipUrl = URL.createObjectURL(b);
+        v.src = this.clipUrl;
         v.load();
       })
       .catch(() => (this.clipOk = false));
@@ -421,15 +448,18 @@ totalEmissiveRadiance += uRim * pow(1. - facing, 3.) * uGlowScale;`,
 
   /**
    * His own wave: the clip, from the still and back to it. False when it cannot
-   * play (not loaded, already waving, or the browser will not play it).
+   * play (not loaded, already waving, or, without a click, not allowed to).
+   * A nod or blink under way finishes on its own: the clip fades in over it.
+   * @param byClick from a click, which lets a browser play what it would not by itself
    */
-  wave() {
+  wave(byClick = false) {
     const v = this.video;
-    if (!this.clipOk || !v || this.playing) return false;
+    if (!this.clipOk || !v || this.playing || (!byClick && !this.autoOk)) return false;
     this.playing = true;
+    this.started = false;
+    this.lastT = -1;
+    this.stuckT = 0;
     this.mixTarget = 0;
-    this.hopT = -1;
-    this.blinkT = -1;
     this.flashT = -1;
     v.currentTime = 0;
     // Hand over once the clip's first frame is up (it is the still, so the
@@ -439,7 +469,13 @@ totalEmissiveRadiance += uRim * pow(1. - facing, 3.) * uGlowScale;`,
     };
     if (typeof v.requestVideoFrameCallback === 'function') v.requestVideoFrameCallback(show);
     else (v as HTMLVideoElement).addEventListener('playing', show, { once: true });
-    v.play().catch(() => this.rest());
+    v.play()
+      .then(() => {
+        if (!this.playing) return;
+        this.started = true;
+        this.autoOk = true;
+      })
+      .catch(() => this.rest());
     return true;
   }
 
@@ -449,6 +485,20 @@ totalEmissiveRadiance += uRim * pow(1. - facing, 3.) * uGlowScale;`,
     this.mix = this.mixTarget = 0;
     this.uniforms.uMix.value = 0;
     this.video?.pause();
+  }
+
+  /** Lets go of the clip (decoder, texture, blob) and the textures only he holds. */
+  dispose() {
+    this.rest();
+    const v = this.video;
+    if (v) {
+      v.removeAttribute('src');
+      v.load();
+    }
+    if (this.clipUrl) URL.revokeObjectURL(this.clipUrl);
+    this.vidTex?.dispose();
+    this.idleVid.dispose();
+    this.uniforms.uDepth.value.dispose();
   }
 
   /** The brows lift for a moment, the way people say hi across a room. */
@@ -519,10 +569,21 @@ totalEmissiveRadiance += uRim * pow(1. - facing, 3.) * uGlowScale;`,
   private clip(dt: number) {
     const v = this.video;
     if (this.playing && v) {
-      const end = v.ended || (v.duration > 0 && v.currentTime >= v.duration - 0.22);
+      // Paused or frozen by the browser (an app switch on iOS, a decode error):
+      // treated as the end, so he never stays stuck on a mid-wave frame.
+      if (this.started) {
+        this.stuckT = v.paused || v.currentTime === this.lastT ? this.stuckT + dt : 0;
+        this.lastT = v.currentTime;
+      }
+      const stuck = this.started && !v.ended && (v.paused || this.stuckT > 1);
+      const end = stuck || v.ended || (v.duration > 0 && v.currentTime >= v.duration - 0.22);
       if (end) this.mixTarget = 0;
       if (end && this.mix < 0.002) this.rest();
     }
+    // A bound video texture is re-uploaded each frame in browsers without
+    // requestVideoFrameCallback: bind it only while it is needed.
+    const live = this.vidTex && (this.playing || this.warming || this.mix > 0);
+    this.uniforms.uVid.value = live ? this.vidTex! : this.idleVid;
     this.mix += (this.mixTarget - this.mix) * ease(this.mixTarget > this.mix ? 30 : 16, dt);
     this.uniforms.uMix.value = this.mix;
   }
