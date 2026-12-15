@@ -8,9 +8,9 @@ export const CAM = {
   expertise: -64,
   now: -120,
   before: -152,
-  work: [-192, -224, -256, -288, -320],
-  more: -352,
-  contact: -376,
+  work: [-192, -224, -256],
+  more: -288,
+  contact: -312,
 } as const;
 
 /** How dark the world is at each stop: 0 daylight, 1 night. */
@@ -38,21 +38,15 @@ export const FLOOR_WORDS: { text: string; z: number }[] = [
   { text: 'EXPERTISE', z: -64 },
   { text: 'EXPERIENCE', z: -114 },
   { text: 'WORK', z: -178 },
-  { text: 'CONTACT', z: -386 },
+  { text: 'CONTACT', z: -322 },
 ];
 
-export const PORTAL_Z = -394;
-export const CORRIDOR = { from: -12, to: -420, gap: 8 };
+export const PORTAL_Z = -330;
+export const CORRIDOR = { from: -12, to: -356, gap: 8 };
 export const EXPERTISE_SPAN = { from: -54, to: -112 };
 
 /** Featured work, in the order the page shows it. Even index: card left. */
-export const FEATURED = [
-  'investment-advisor-workspace',
-  'retail-promotion-builder',
-  'course-management-analytics',
-  'emc-learner-reviews',
-  'emc-main-website',
-] as const;
+export const FEATURED = ['employee-self-service', 'course-management-analytics', 'emc-main-website'] as const;
 
 export const screenPlacement = (i: number) => ({
   z: CAM.work[i] - 17,

@@ -13,8 +13,9 @@ export const ROLES: Role[] = [
     title: 'Senior UI/UX Designer',
     period: 'Jun 2025 – Present',
     points: [
-      'Lead design for EMC’s LMS, CRM and web applications, from UX research and wireframes to high-fidelity UI and developer handoff.',
-      'Established and own the design system and reusable component library that keep EMC’s products and platforms consistent.',
+      'Lead design for EMC’s LMS, CRM and web apps: research, wireframes, high-fidelity UI and developer handoff.',
+      'Built and own the design system and component library that keep every EMC product consistent.',
+      'Took the EMC homepage and learner reviews page from Figma to live site with Claude.',
     ],
     related: [
       { label: 'EMC Learner Reviews', to: '/work/emc-learner-reviews' },
@@ -26,8 +27,8 @@ export const ROLES: Role[] = [
     title: 'UI/UX Designer',
     period: 'Jan 2022 – May 2025',
     points: [
-      'Designed web and mobile apps across healthcare, e-commerce, enterprise and business domains.',
-      'Produced wireframes, user flows, interactive prototypes and high-fidelity designs with cross-functional teams, from concept through implementation.',
+      'Designed web and mobile apps for healthcare, e-commerce, enterprise and business clients.',
+      'Wireframes, user flows, prototypes and high-fidelity UI with cross-functional teams, from concept to build.',
     ],
   },
   {
@@ -35,14 +36,14 @@ export const ROLES: Role[] = [
     title: 'UI/UX Designer',
     period: 'Oct – Dec 2021',
     points: [
-      'Designed responsive websites and mobile app interfaces for clients across several industries, and handed off production-ready designs to developers.',
+      'Responsive websites and mobile app UI for clients across industries, handed off production-ready.',
     ],
   },
   {
     company: 'Five Two Supports Pvt. Ltd.',
     title: 'UI/UX Designer',
     period: 'Jan – Sep 2021',
-    points: ['Designed websites, landing pages, brochures and digital marketing assets for business clients.'],
+    points: ['Websites, landing pages, brochures and digital marketing assets for business clients.'],
   },
 ];
 

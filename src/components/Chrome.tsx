@@ -142,7 +142,7 @@ export function Nav() {
           <SoundToggle />
           <a className="nav__status" href={MAILTO}>
             <i aria-hidden="true" />
-            Open to design roles
+            Open to AI-focused roles
           </a>
           <button
             ref={button}

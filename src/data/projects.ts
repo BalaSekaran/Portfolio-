@@ -257,7 +257,7 @@ export const PROJECTS: Project[] = [
     skill: 'Multi-role product design',
     decisionLine:
       'A course team needs to spot drafts. A learner needs to find the next lesson. I designed a different starting point for each.',
-    tile: 'A course library for the team that manages courses, and a lesson view for the learner working through one.',
+    tile: 'A course library for the team running courses, and a lesson view for the learner taking one.',
     description:
       'How I designed separate starting points for course teams and learners: a library that surfaces draft status, and a lesson view that keeps the outline in sight.',
     facts: [
@@ -428,7 +428,7 @@ export const PROJECTS: Project[] = [
     title: 'Employee Self Service',
     categories: ['product'],
     discipline: 'Product design · HR operations · Web application',
-    tile: 'An HR portal that answers everyday questions about leave, missed punches and requests from one dashboard.',
+    tile: 'An HR portal that answers everyday leave, attendance and request questions from one dashboard.',
     description:
       'An employee self-service portal: a shared dashboard for profile, leave, holidays and shortfall hours, and a leave report that pairs balances with past requests.',
     facts: [
@@ -544,8 +544,8 @@ export const PROJECTS: Project[] = [
     title: 'EMC Main Website',
     categories: ['web'],
     aiBuild: true,
-    discipline: 'Web design · Education · AI-assisted development with Claude',
-    tile: 'A live, responsive homepage for people exploring technology education, designed and developed with Claude.',
+    discipline: 'Design to development with Claude AI · Education · Web design',
+    tile: 'A live, responsive homepage for EMC: designed in Figma, built with Claude.',
     description:
       'A responsive homepage for Error Makes Clever, designed and developed with AI-assisted development. The promise and the primary action stay prominent on desktop and phone.',
     facts: [

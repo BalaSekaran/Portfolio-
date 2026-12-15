@@ -84,11 +84,11 @@ function page(route, title, description, image) {
   fs.writeFileSync(out, html);
 }
 
-const home = '/og/investment-advisor-workspace.jpg';
-page('/', `${NAME} · Senior UI/UX & Product Designer`, 'Balasekaran K (Bala) is a Chennai-based Senior UI/UX & Product Designer with 6+ years of experience, currently leading design at Error Makes Clever.', home);
-page('/work', `Selected projects · ${NAME}`, 'Sixteen interfaces, websites and UX studies by Balasekaran K, from retail promotion setup to course discovery.', home);
+const home = '/og/employee-self-service.jpg';
+page('/', `${NAME} · AI-Focused Senior UI/UX Designer`, 'Balasekaran K (Bala) is an AI-focused Senior UI/UX Designer in Chennai: 6+ years, 40+ products, leading design at Error Makes Clever and taking designs to live sites with Claude.', home);
+page('/work', `Selected projects · ${NAME}`, 'Selected work by Balasekaran K: Employee Self Service, Course Management & Analytics and the EMC website built with Claude, plus 13 more projects.', home);
 page('/experience', `Experience · ${NAME}`, 'Senior UI/UX Designer at Error Makes Clever, and UI/UX roles at Changepond Technologies, Richken Media and Five Two Supports.', home);
-page('/about', `About · ${NAME}`, 'About Balasekaran K (Bala), a Chennai-based Senior UI/UX & Product Designer.', home);
+page('/about', `About · ${NAME}`, 'About Balasekaran K (Bala), an AI-focused Senior UI/UX Designer in Chennai.', home);
 for (const p of PROJECTS) {
   page(`/work/${p.slug}`, `${p.title} · ${p.kind === 'case' ? 'Case study' : 'Project'} · ${NAME}`, p.description, `/og/${p.slug}.jpg`);
 }

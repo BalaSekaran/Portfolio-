@@ -8,6 +8,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { makeDust, makeWetGround } from './atmosphere';
 import { CAM, DARK, CORRIDOR, EXPERTISE_SPAN, FEATURED, FLOOR_WORDS, PORTAL_Z, screenPlacement } from './plan';
 import { ringShape, roundedRect, wordGeometry } from './shapes';
+import { PROJECTS } from '../data/projects';
 import { floorTexture, floorWordTexture, glowTexture, panelTexture, tagTexture } from './textures';
 
 type Anchor = { y: number; z: number; dark: number; look: number; name: string };
@@ -117,12 +118,12 @@ void main() {
 
 const LINES: Record<string, string> = {
   Entrance: "Hi, I'm Nib! Scroll and I'll show you round.",
-  About: 'Meet Bala: six years of UI/UX.',
+  About: 'Meet Bala: AI-focused UI/UX designer.',
   Expertise: 'Pick a practice. Skills light up.',
   'Experience · Now': 'Now at Error Makes Clever.',
   'Experience · Before': 'Before: Changepond, Richken, Five Two.',
   'Selected work': 'Lights down. Best work ahead.',
-  'Selected work · More': 'Eleven more projects here.',
+  'Selected work · More': `${PROJECTS.length - FEATURED.length} more projects here.`,
   Contact: "That's the tour. Say hi to Bala!",
 };
 

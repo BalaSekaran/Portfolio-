@@ -1,6 +1,6 @@
 export const SITE = {
   name: 'Balasekaran K',
-  role: 'Senior UI/UX & Product Designer',
+  role: 'AI-Focused Senior UI/UX Designer',
   email: 'balajohn666@gmail.com',
   linkedin: 'https://www.linkedin.com/in/bala-john-4b2645219/',
   behance: 'https://www.behance.net/balasekaran',

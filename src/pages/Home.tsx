@@ -23,11 +23,11 @@ const META: Record<string, { title: string; description: string; section?: strin
   '/': {
     title: `${SITE.name} · ${SITE.role}`,
     description:
-      'Balasekaran K (Bala) is a Chennai-based Senior UI/UX & Product Designer with 6+ years of experience, currently leading design at Error Makes Clever.',
+      'Balasekaran K (Bala) is an AI-focused Senior UI/UX Designer in Chennai: 6+ years, 40+ products, leading design at Error Makes Clever and taking designs to live sites with Claude.',
   },
   '/work': {
     title: `Selected projects · ${SITE.name}`,
-    description: 'Sixteen interfaces, websites and UX studies by Balasekaran K, from retail promotion setup to course discovery.',
+    description: 'Selected work by Balasekaran K: Employee Self Service, Course Management & Analytics and the EMC website built with Claude, plus 13 more projects.',
     section: 'work',
   },
   '/experience': {
@@ -37,7 +37,7 @@ const META: Record<string, { title: string; description: string; section?: strin
   },
   '/about': {
     title: `About · ${SITE.name}`,
-    description: 'About Balasekaran K (Bala), a Chennai-based Senior UI/UX & Product Designer.',
+    description: 'About Balasekaran K (Bala), an AI-focused Senior UI/UX Designer in Chennai.',
     section: 'about',
   },
 };
@@ -52,15 +52,15 @@ function Hero() {
               <span style={i(0)}>Balasekaran K —</span>
             </span>{' '}
             <span className="line tone">
-              <span style={i(1)}>designing for the decisions</span>
+              <span style={i(1)}>AI-focused UI/UX design</span>
             </span>{' '}
             <span className="line tone">
-              <span style={i(2)}>people make at work.</span>
+              <span style={i(2)}>for the tools people work in.</span>
             </span>
           </h1>
           <p className="hero__sub fade" style={i(3)}>
-            Senior UI/UX &amp; Product Designer in Chennai. I lead design for learning and business tools at Error Makes Clever, from early
-            workflows to the components developers build with.
+            Senior UI/UX designer in Chennai, leading design at Error Makes Clever. I use Claude, ChatGPT and Gemini to research faster,
+            explore more and take designs to live code.
           </p>
         </div>
         <aside className="hero__card fade" style={i(4)} aria-label="At a glance">
@@ -70,14 +70,14 @@ function Hero() {
           <p className="hero__card-title">
             6+ years<span className="tone">in UI/UX &amp; product</span>
           </p>
-          <p className="hero__card-note">40+ digital products designed, across 6 industry domains.</p>
+          <p className="hero__card-note">40+ products across 6 domains. Two live sites designed and built with Claude.</p>
         </aside>
         <div className="hero__foot fade" style={i(5)}>
           <ul className="hero__skills">
+            <li>AI-assisted design</li>
             <li>Product design</li>
             <li>Design systems</li>
             <li>UX research</li>
-            <li>Web &amp; AI-assisted builds</li>
           </ul>
           <a
             className="hero__scroll mono"
@@ -101,11 +101,11 @@ function About() {
       <div className="beat beat--right" data-z={CAM.about} data-dark={DARK.about} data-name="About">
         <div className="card">
           <h2 id="about-title" className="card__title">
-            I design the first screen —<span className="tone">and every step after it.</span>
+            From first flow —<span className="tone">to shipped screen.</span>
           </h2>
           <p className="card__lede">
-            I’m Bala, a Chennai-based designer working across websites, web applications and mobile. At Error Makes Clever I take products from
-            early flows to high-fidelity Figma prototypes, and look after the design system that connects them.
+            I’m Bala, a designer in Chennai working across web apps, websites and mobile. At Error Makes Clever I take products from early flows
+            to high-fidelity Figma prototypes, own the design system, and use AI to carry designs into working code.
           </p>
           <dl className="stats">
             <div>
@@ -187,7 +187,7 @@ function Expertise() {
       <div className="expertise__stage">
         <header className="expertise__head card">
           <h2 id="expertise-title" className="card__title">
-            How I design<span className="tone">for outcomes.</span>
+            How I design,<span className="tone">with AI built in.</span>
           </h2>
           <div className="tabs" role="tablist" aria-label="Practices" onKeyDown={onKey}>
             {PRACTICES.map((pr, n) => (
@@ -332,7 +332,8 @@ function Work() {
                 ))}
               </ul>
               <Link className="pill pill--solid" to={`/work/${slug}`} onClick={go(`/work/${slug}`)} data-cursor="Open">
-                Open case study<span className="sr-only">: {p.title}</span>
+                {p.kind === 'case' ? 'Open case study' : 'View project'}
+                <span className="sr-only">: {p.title}</span>
                 <span aria-hidden="true"> ↗</span>
               </Link>
             </article>
@@ -341,7 +342,9 @@ function Work() {
       })}
       <div className="beat beat--center" data-z={CAM.more} data-dark={DARK.more} data-name="Selected work · More">
         <div className="card card--wide">
-          <h3 className="more__title">More projects</h3>
+          <h3 className="more__title">
+            More projects <span className="tone">({rest.length})</span>
+          </h3>
           <ul className="more">
             {rest.map((p) => (
               <li key={p.slug}>
@@ -377,7 +380,7 @@ function Contact() {
         <h2 id="contact-title" className="contact__title">
           Let’s talk about<span className="tone">a design role.</span>
         </h2>
-        <p className="contact__body reveal">I’d be happy to walk your team through a project and the decisions behind it.</p>
+        <p className="contact__body reveal">I’ll walk your team through a project, the decisions behind it, and where AI fits in.</p>
         <div className="contact__mail reveal">
           <a className="contact__email" href={MAILTO}>
             <span className="sr-only">Email Bala: </span>
